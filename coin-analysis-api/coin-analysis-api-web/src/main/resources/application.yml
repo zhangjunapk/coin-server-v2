@@ -1,0 +1,9 @@
+server:
+  port: 9096
+  servlet:
+    context-path: /analysis-api
+spring:
+  profiles:
+    active: dev
+  application:
+    name: coin-analysis-api

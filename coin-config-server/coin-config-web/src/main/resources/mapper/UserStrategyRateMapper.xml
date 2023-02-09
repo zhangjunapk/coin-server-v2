@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.zj.coin.configweb.dao.UserStrategyRateMapper">
+  <select id="selectStrateRateList" resultType="org.zj.coin.config.common.vo.UserStrategyRateVo">
+    select usec.*, uss.max_asset_rate
+    from user_strategy uss
+           left join user_secret usec on usec.id = uss.user_id
+    where uss.strategy_code = #{strategyCode} and usec.state=1
+  </select>
+</mapper>

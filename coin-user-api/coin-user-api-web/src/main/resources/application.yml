@@ -1,0 +1,9 @@
+server:
+  port: 9095
+spring:
+  profiles:
+    active: dev
+  application:
+    name: coin-user-api
+  graphql:
+    path: /user-api/graphql

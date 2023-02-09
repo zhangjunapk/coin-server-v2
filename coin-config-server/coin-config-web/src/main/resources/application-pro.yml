@@ -1,0 +1,24 @@
+server:
+  port: 8085
+  servlet:
+    context-path: /config
+spring:
+  application:
+    name: coin-config-web
+  datasource:
+    url: jdbc:mysql://mysql.domain.com:3306/coin-quantitative-v2
+    # postgresql 连接用户名
+    username: root
+    # postgresql 连接用户密码
+    password: zhangjun249
+    # postgresql 连接驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka.domain.com:9090/eureka/
+    register-with-eureka: true
+  instance:
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
+    prefer-ip-address: true

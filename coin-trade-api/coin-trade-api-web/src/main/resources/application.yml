@@ -1,0 +1,9 @@
+spring:
+  profiles:
+    active: dev
+  application:
+    name: coin-trade-api
+  graphql:
+    path: /trade-api/graphql
+server:
+  port: 9094

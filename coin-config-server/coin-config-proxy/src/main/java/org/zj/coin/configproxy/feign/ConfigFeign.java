@@ -1,0 +1,81 @@
+package org.zj.coin.configproxy.feign;
+
+import java.util.List;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.zj.coin.config.common.po.Strategy;
+import org.zj.coin.config.common.po.Symbol;
+import org.zj.coin.config.common.po.UserSecret;
+import org.zj.coin.config.common.po.UserStrategy;
+import org.zj.coin.config.common.vo.UserStrategyRateVo;
+
+/**
+ * @author ZhangJun
+ */
+@FeignClient("coin-config-web")
+public interface ConfigFeign {
+
+  /**
+   * 获取指定策略的信息
+   *
+   * @param strategyCode
+   * @return
+   */
+  @GetMapping("/config/strategy/detail")
+  Strategy detail(@RequestParam("code") String strategyCode);
+
+  /**
+   * 获取所有交易对信息
+   *
+   * @return
+   */
+  @GetMapping("/config/symbol/getSymbolList")
+  List<Symbol> getSymbolList();
+
+  /**
+   * 获取指定用户，指定策略的资金使用比例
+   *
+   * @param userId
+   * @param strategyCode
+   * @return
+   */
+  @GetMapping("/config/user/strategyRate")
+  UserStrategy getStrategyRate(@RequestParam("userId") Long userId,
+      @RequestParam("strategyCode") String strategyCode);
+
+  /**
+   * 根据策略编码，获取每个用户的交易信息
+   *
+   * @param strategyCode
+   * @return
+   */
+  @GetMapping("/config/user/strategyRateList")
+  List<UserStrategyRateVo> getUserStrategyRateList(
+      @RequestParam("strategyCode") String strategyCode);
+
+  /**
+   * 获取用户秘钥列表
+   *
+   * @param userIds
+   * @return
+   */
+  @GetMapping("/config/user/userSecrets")
+  List<UserSecret> getUserSecrets(@RequestParam("userIds") List<Long> userIds);
+
+  /**
+   * 获取用户秘钥
+   * @param userId
+   * @return
+   */
+  @GetMapping("/config/user/userSecret")
+  UserSecret getUserSecret(@RequestParam("userId") Long userId);
+
+  /**
+   * 获取用户启用的策略
+   * @param userId
+   * @return
+   */
+  @GetMapping("/config/user/userStrategy")
+  List<UserStrategy> getUserStrategy(@RequestParam("userId")Long userId);
+}

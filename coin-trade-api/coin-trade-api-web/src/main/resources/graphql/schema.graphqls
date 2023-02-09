@@ -1,0 +1,54 @@
+# This file was generated based on ".graphqlconfig". Do not edit manually.
+
+schema {
+    query: Query
+}
+
+type PositionInfo {
+    closeOrders: [TradeFutureCloseOrder]
+    cost: Float
+    openOrder: TradeFutureOpenOrder
+    positionSide: String
+    profit: Float
+    symbol: String
+}
+
+"获取所有仓位"
+type Query {
+    positionInfos(request:PositionListRequest): [PositionInfo]
+}
+
+input PositionListRequest{
+    strategyCode:String
+}
+
+type TradeFutureCloseOrder {
+    customOrderId: String
+    dealTime: String
+    id: Int
+    openOrderId: String
+    parentCustomOrderId: String
+    price: Float
+    state: Int
+    type: String
+}
+
+type TradeFutureOpenOrder {
+    cost: Float
+    customOrderId: String
+    dealTime: String
+    exchange: String
+    id: Int
+    leverage: Int
+    openOrderId: String
+    positionSide: String
+    price: Float
+    profitRate: Float
+    side: String
+    state: Int
+    stopRate: Float
+    strategyCode: String
+    symbol: String
+    type: String
+    userId: Int
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.zj.coin.alysisapiweb.dao.TradeFutureCloseOrderMapper">
+  <select id="selectUserRangeList" resultType="org.zj.coin.trade.common.po.TradeFutureCloseOrder">
+    select tfco.*
+    from trade_future_close_order tfco
+    left join trade_future_open_order tfoo on tfoo.custom_order_id = tfco.parent_custom_order_id
+    where tfoo.user_id = #{param.userId}
+    and tfco.state=1 <!-- 已成交 -->
+    <if test="param.fromDate!=null and param.fromDate!=''">
+      and tfco.deal_time <![CDATA[>=]]> concat(#{param.fromDate},' 00:00:00')
+    </if>
+    <if test="param.toDate!=null and param.toDate!=''">
+      and tfco.deal_time <![CDATA[<=]]> concat(#{param.toDate},' 23:59:59')
+    </if>
+  </select>
+</mapper>

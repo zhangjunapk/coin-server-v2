@@ -1,0 +1,52 @@
+2022-11-22 20:24:01 [INFO] - Neither @ContextConfiguration nor @ContextHierarchy found for test class [org.zj.cointradeweb.CoinTradeWebApplicationTests], using SpringBootContextLoader
+2022-11-22 20:24:01 [INFO] - Could not detect default resource locations for test class [org.zj.cointradeweb.CoinTradeWebApplicationTests]: no resource found for suffixes {-context.xml, Context.groovy}.
+2022-11-22 20:24:01 [INFO] - Could not detect default configuration classes for test class [org.zj.cointradeweb.CoinTradeWebApplicationTests]: CoinTradeWebApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2022-11-22 20:24:01 [INFO] - Found @SpringBootConfiguration org.zj.cointradeweb.CoinTradeWebApplication for test class org.zj.cointradeweb.CoinTradeWebApplicationTests
+2022-11-22 20:24:01 [INFO] - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2022-11-22 20:24:01 [INFO] - Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@4de025bf, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@538613b3, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@1eef9aef, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@11389053, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@5db99216, org.springframework.test.context.support.DirtiesContextTestExecutionListener@3ec11999, org.springframework.test.context.transaction.TransactionalTestExecutionListener@5c1bd44c, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@9f46d94, org.springframework.test.context.event.EventPublishingTestExecutionListener@18cc679e, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@2e77b8cf, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@2c4ca0f9, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@67ef029, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@7df587ef, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@6e57e95e, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@2755d705]
+2022-11-22 20:24:02 [INFO] - AOT mode disabled
+2022-11-22 20:24:02 [INFO] - Starting CoinTradeWebApplicationTests using Java 11.0.15 on DESKTOP-QI6202A with PID 8952 (started by 10281 in H:\dev\project\java\coin-server-v2\coin-trade-server\coin-trade-web)
+2022-11-22 20:24:02 [INFO] - The following 1 profile is active: "dev"
+2022-11-22 20:24:04 [INFO] - Multiple Spring Data modules found, entering strict repository configuration mode
+2022-11-22 20:24:04 [INFO] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2022-11-22 20:24:04 [INFO] - Finished Spring Data repository scanning in 15 ms. Found 0 Redis repository interfaces.
+2022-11-22 20:24:05 [INFO] - BeanFactory id=2e2bf72e-f3a1-3d29-a1d5-41f0fdb89fd8
+2022-11-22 20:24:07 [INFO] - For 'coin-config-web' URL not provided. Will try picking an instance via load-balancing.
+2022-11-22 20:24:11 [INFO] - Eureka HTTP Client uses RestTemplate.
+2022-11-22 20:24:12 [WARN] - Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2022-11-22 20:24:12 [INFO] - Setting initial instance status as: STARTING
+2022-11-22 20:24:12 [INFO] - Initializing Eureka in region us-east-1
+2022-11-22 20:24:12 [INFO] - Resolving eureka endpoints via configuration
+2022-11-22 20:24:12 [INFO] - Disable delta property : false
+2022-11-22 20:24:12 [INFO] - Single vip registry refresh property : null
+2022-11-22 20:24:12 [INFO] - Force full registry fetch : false
+2022-11-22 20:24:12 [INFO] - Application is null : false
+2022-11-22 20:24:12 [INFO] - Registered Applications size is zero : true
+2022-11-22 20:24:12 [INFO] - Application version is -1: true
+2022-11-22 20:24:12 [INFO] - Getting all instance registry info from the eureka server
+2022-11-22 20:24:12 [INFO] - The response status is 200
+2022-11-22 20:24:12 [INFO] - Starting heartbeat executor: renew interval is: 30
+2022-11-22 20:24:12 [INFO] - InstanceInfoReplicator onDemand update allowed rate per min is 4
+2022-11-22 20:24:12 [INFO] - Discovery Client initialized at timestamp 1669119852890 with initial instances count: 1
+2022-11-22 20:24:12 [INFO] - Registering application COIN-TRADE-SERVER with eureka with status UP
+2022-11-22 20:24:12 [INFO] - Saw local status change event StatusChangeEvent [timestamp=1669119852906, current=UP, previous=STARTING]
+2022-11-22 20:24:12 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.92.52:9092: registering service...
+2022-11-22 20:24:12 [INFO] - Started CoinTradeWebApplicationTests in 11.184 seconds (JVM running for 13.395)
+2022-11-22 20:24:12 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.92.52:9092 - registration status: 204
+2022-11-22 20:24:13 [INFO] - HikariPool-1 - Starting...
+2022-11-22 20:24:13 [INFO] - HikariPool-1 - Start completed.
+2022-11-22 20:24:14 [INFO] - 交易所:1,获取平仓单是否被成交
+2022-11-22 20:24:16 [INFO] - 交易所:1,获取平仓单是否被成交
+2022-11-22 20:24:16 [INFO] - 止损止盈单已经被填充，执行后续操作:{"customOrderId":"202211211100005","id":22,"openOrderId":"21557996109","parentCustomOrderId":"202211211100003","price":0.08,"state":0,"type":"STOP_MARKET"}
+2022-11-22 20:24:16 [INFO] - 当前持仓:15.00,止损单填充的保证金:15.00,持仓更新后:0.00
+2022-11-22 20:24:17 [INFO] - 币安取消订单结果:{"clientOrderId":"202211211100004","cumQuote":0,"executedQty":0,"orderId":21557993161,"origQty":587,"positionSide":"LONG","price":0,"reduceOnly":true,"side":"SELL","status":"CANCELED","stopPrice":0.07736,"symbol":"DOGEUSDT","timeInForce":"GTC","type":"TAKE_PROFIT_MARKET","updateTime":1669119856961,"workingType":"CONTRACT_PRICE"}
+2022-11-22 20:24:17 [INFO] - Unregistering application COIN-TRADE-SERVER with eureka with status DOWN
+2022-11-22 20:24:17 [INFO] - Saw local status change event StatusChangeEvent [timestamp=1669119857218, current=DOWN, previous=UP]
+2022-11-22 20:24:17 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.92.52:9092: registering service...
+2022-11-22 20:24:17 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.92.52:9092 - registration status: 204
+2022-11-22 20:24:17 [INFO] - HikariPool-1 - Shutdown initiated...
+2022-11-22 20:24:17 [INFO] - HikariPool-1 - Shutdown completed.
+2022-11-22 20:24:17 [INFO] - Shutting down DiscoveryClient ...
+2022-11-22 20:24:20 [INFO] - Unregistering ...
+2022-11-22 20:24:20 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.92.52:9092 - deregister  status: 200
+2022-11-22 20:24:20 [INFO] - Completed shut down of DiscoveryClient

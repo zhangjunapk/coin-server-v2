@@ -1,0 +1,39 @@
+server:
+  port: 9092
+  servlet:
+    context-path: /trade
+spring:
+  application:
+    name: coin-trade-server
+  datasource:
+    url: jdbc:mysql://mysql.domain.com:3306/coin-quantitative-v2
+    # postgresql 连接用户名
+    username: root
+    # postgresql 连接用户密码
+    password: zhangjun249
+    # postgresql 连接驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  rabbitmq:
+    password: quant
+    username: quant
+    port: 5672
+    addresses: rabbitmq.domain.com
+  redis:
+    host: redis.domain.com
+    port: 6379
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka.domain.com:9090/eureka/
+    register-with-eureka: true
+  instance:
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
+    prefer-ip-address: true
+
+notice:
+  wechat:
+    domain: https://qyapi.weixin.qq.com
+    agentid: 1000002
+    corpid: wwf067dce136989829
+    corpsecret: FjXo0mH_tX1Ik9eG2Q05SVu5yvX7EdEIjq1XPc94U3I

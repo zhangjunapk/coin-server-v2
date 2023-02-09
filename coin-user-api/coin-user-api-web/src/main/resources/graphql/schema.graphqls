@@ -1,0 +1,28 @@
+schema {
+    query: Query
+}
+
+input UserLoginRequest{
+    account: String
+    password: String
+}
+
+type UserTokenResponse{
+    token: String
+}
+#登录
+type Query{
+    login(request:UserLoginRequest):UserTokenResponse
+    userStrategies(userInfo:UserInfo):[UserStrategy]
+}
+
+input UserInfo{
+    id:Int
+    account:String
+    password:String
+}
+
+type UserStrategy{
+    id:Int
+    strategyCode:String
+}

@@ -1,0 +1,52 @@
+2022-11-19 22:03:18 [INFO] - AOT mode disabled
+2022-11-19 22:03:18 [INFO] - Starting CoinTradeWebApplication using Java 11.0.15 on DESKTOP-QI6202A with PID 16260 (H:\dev\project\java\coin-server-v2\coin-trade-server\coin-trade-web\target\classes started by 10281 in H:\dev\project\java\coin-server-v2)
+2022-11-19 22:03:18 [INFO] - The following 1 profile is active: "dev"
+2022-11-19 22:03:19 [INFO] - Multiple Spring Data modules found, entering strict repository configuration mode
+2022-11-19 22:03:19 [INFO] - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2022-11-19 22:03:19 [INFO] - Finished Spring Data repository scanning in 10 ms. Found 0 Redis repository interfaces.
+2022-11-19 22:03:19 [INFO] - BeanFactory id=d5e6d0c8-7201-3af6-ad2a-aa181b68b100
+2022-11-19 22:03:19 [INFO] - Tomcat initialized with port(s): 9092 (http)
+2022-11-19 22:03:19 [INFO] - Initializing ProtocolHandler ["http-nio-9092"]
+2022-11-19 22:03:19 [INFO] - Starting service [Tomcat]
+2022-11-19 22:03:19 [INFO] - Starting Servlet engine: [Apache Tomcat/9.0.68]
+2022-11-19 22:03:19 [INFO] - Initializing Spring embedded WebApplicationContext
+2022-11-19 22:03:19 [INFO] - Root WebApplicationContext: initialization completed in 1287 ms
+2022-11-19 22:03:20 [INFO] - For 'coin-config-web' URL not provided. Will try picking an instance via load-balancing.
+2022-11-19 22:03:21 [INFO] - Eureka HTTP Client uses RestTemplate.
+2022-11-19 22:03:21 [WARN] - Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2022-11-19 22:03:21 [INFO] - Setting initial instance status as: STARTING
+2022-11-19 22:03:21 [INFO] - Initializing Eureka in region us-east-1
+2022-11-19 22:03:21 [INFO] - Resolving eureka endpoints via configuration
+2022-11-19 22:03:21 [INFO] - Disable delta property : false
+2022-11-19 22:03:21 [INFO] - Single vip registry refresh property : null
+2022-11-19 22:03:21 [INFO] - Force full registry fetch : false
+2022-11-19 22:03:21 [INFO] - Application is null : false
+2022-11-19 22:03:21 [INFO] - Registered Applications size is zero : true
+2022-11-19 22:03:21 [INFO] - Application version is -1: true
+2022-11-19 22:03:21 [INFO] - Getting all instance registry info from the eureka server
+2022-11-19 22:03:22 [INFO] - The response status is 200
+2022-11-19 22:03:22 [INFO] - Starting heartbeat executor: renew interval is: 30
+2022-11-19 22:03:22 [INFO] - InstanceInfoReplicator onDemand update allowed rate per min is 4
+2022-11-19 22:03:22 [INFO] - Discovery Client initialized at timestamp 1668866602208 with initial instances count: 1
+2022-11-19 22:03:22 [INFO] - Registering application COIN-TRADE-SERVER with eureka with status UP
+2022-11-19 22:03:22 [INFO] - Saw local status change event StatusChangeEvent [timestamp=1668866602215, current=UP, previous=STARTING]
+2022-11-19 22:03:22 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092: registering service...
+2022-11-19 22:03:22 [INFO] - Starting ProtocolHandler ["http-nio-9092"]
+2022-11-19 22:03:22 [INFO] - Tomcat started on port(s): 9092 (http) with context path '/trade'
+2022-11-19 22:03:22 [INFO] - Updating port to 9092
+2022-11-19 22:03:22 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092 - registration status: 204
+2022-11-19 22:03:22 [INFO] - Started CoinTradeWebApplication in 5.211 seconds (JVM running for 6.555)
+2022-11-19 22:04:52 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092 - Re-registering apps/COIN-TRADE-SERVER
+2022-11-19 22:04:52 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092: registering service...
+2022-11-19 22:04:52 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092 - registration status: 204
+2022-11-19 22:04:54 [INFO] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2022-11-19 22:04:54 [INFO] - Initializing Servlet 'dispatcherServlet'
+2022-11-19 22:04:54 [INFO] - Completed initialization in 1 ms
+2022-11-19 22:08:12 [INFO] - Unregistering application COIN-TRADE-SERVER with eureka with status DOWN
+2022-11-19 22:08:12 [INFO] - Saw local status change event StatusChangeEvent [timestamp=1668866892867, current=DOWN, previous=UP]
+2022-11-19 22:08:12 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092: registering service...
+2022-11-19 22:08:12 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092 - registration status: 204
+2022-11-19 22:08:13 [INFO] - Shutting down DiscoveryClient ...
+2022-11-19 22:08:16 [INFO] - Unregistering ...
+2022-11-19 22:08:16 [INFO] - DiscoveryClient_COIN-TRADE-SERVER/192.168.124.19:9092 - deregister  status: 200
+2022-11-19 22:08:16 [INFO] - Completed shut down of DiscoveryClient

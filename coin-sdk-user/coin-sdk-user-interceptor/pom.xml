@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>coin-sdk-user</artifactId>
+    <groupId>org.zj.cointrade</groupId>
+    <version>1.0-SNAPSHOT</version>
+  </parent>
+  <packaging>jar</packaging>
+  <groupId>org.zj</groupId>
+  <artifactId>coin-sdk-user-interceptor</artifactId>
+  <name>coin-sdk-user-interceptor</name>
+  <description>Demo project for Spring Boot</description>
+  <properties>
+    <java.version>11</java.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.zj</groupId>
+      <artifactId>coin-sdk-user-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.aspectj</groupId>
+      <artifactId>aspectjweaver</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.zj</groupId>
+      <artifactId>coin-sdk-result-graphql-handler</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.zj</groupId>
+      <artifactId>coin-sdk-result-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.zj</groupId>
+      <artifactId>coin-sdk-result-restful-common</artifactId>
+    </dependency>
+  </dependencies>
+
+
+</project>
