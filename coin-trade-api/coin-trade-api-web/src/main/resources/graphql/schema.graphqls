@@ -13,7 +13,7 @@ type PositionInfo {
     symbol: String
 }
 
-"获取所有仓位"
+#"获取所有仓位"
 type Query {
     positionInfos(request:PositionListRequest): [PositionInfo]
 }
