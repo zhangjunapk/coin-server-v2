@@ -98,7 +98,7 @@
   </dependencies>
 
   <build>
-    <finalName>coin-trade-web</finalName>
+    <finalName>coin-user-api</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
