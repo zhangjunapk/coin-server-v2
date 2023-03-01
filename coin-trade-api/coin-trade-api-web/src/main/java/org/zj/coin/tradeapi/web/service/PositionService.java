@@ -117,6 +117,7 @@ public class PositionService {
       //仅仅清掉这个开仓单的仓位
 
     }
+    return Boolean.FALSE;
   }
 
   private void cleanAll(PositionCleanRequest request) {
