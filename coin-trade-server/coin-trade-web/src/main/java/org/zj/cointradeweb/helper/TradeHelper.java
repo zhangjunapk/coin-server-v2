@@ -67,7 +67,6 @@ public class TradeHelper {
    * @param tradeFutureUsdtVo
    */
   public boolean trade(ExchangeEnum exchangeEnum, TradeFutureUsdtVo tradeFutureUsdtVo) {
-    log.info("trade,param:{}", JSON.toJSONString(tradeFutureUsdtVo));
     boolean b = false;
     try {
       b = map.get(exchangeEnum).doTrade(tradeFutureUsdtVo);
