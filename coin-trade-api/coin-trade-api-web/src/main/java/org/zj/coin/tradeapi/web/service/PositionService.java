@@ -2,24 +2,25 @@ package org.zj.coin.tradeapi.web.service;
 
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
-import org.zj.coin.trade.common.po.TradeFuturePosition;
 import org.zj.coin.tradeapi.common.request.PositionCleanRequest;
 import org.zj.coin.tradeapi.common.request.PositionListRequest;
 import org.zj.coin.tradeapi.common.response.PositionInfo;
 import org.zj.coin.tradeapi.web.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.tradeapi.web.dao.TradeFutureOpenOrderMapper;
-import org.zj.coin.tradeapi.web.dao.TradeFuturePositionMapper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * @author ZhangJun
@@ -28,8 +29,6 @@ import org.zj.coin.tradeapi.web.dao.TradeFuturePositionMapper;
 @Slf4j
 public class PositionService {
 
-  @Autowired
-  private TradeFuturePositionMapper tradeFuturePositionMapper;
   @Autowired
   private TradeFutureOpenOrderMapper tradeFutureOpenOrderMapper;
   @Autowired
@@ -42,60 +41,47 @@ public class PositionService {
     log.info("交易策略:{}", request.getStrategyCode());
     List<PositionInfo> result = new ArrayList<>();
     Long userId = request.getUserId();
-    List<TradeFuturePosition> tradeFuturePositions = tradeFuturePositionMapper
-        .selectList(Wrappers.<TradeFuturePosition>lambdaQuery()
-            .eq(TradeFuturePosition::getUserId, userId)
-            .eq(StringUtils.isNotBlank(request.getStrategyCode()),
-                TradeFuturePosition::getStrategyCode, request.getStrategyCode())
-            .gt(TradeFuturePosition::getMarginAsset, 0)
-        );
+
     //获取所有未成交的开仓单
     List<TradeFutureOpenOrder> tradeFutureOpenOrders = tradeFutureOpenOrderMapper
         .selectList(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
-            .eq(TradeFutureOpenOrder::getUserId, request.getUserId())
-            .eq(StringUtils.isNotBlank(request.getStrategyCode()),
-                TradeFutureOpenOrder::getStrategyCode, request.getStrategyCode())
+            .eq(TradeFutureOpenOrder::getUserId, userId)
+            .eq(StringUtils.isNotBlank(request.getStrategyCode()),TradeFutureOpenOrder::getStrategyCode, request.getStrategyCode())
+            .eq(TradeFutureOpenOrder::getChildState, TradeOrderStateEnum.WAIT.getCode())
         );
+
+    if(CollectionUtils.isEmpty(tradeFutureOpenOrders)){
+      return new ArrayList<>();
+    }
+
+    log.info("open orders:{}",tradeFutureOpenOrders.size());
     //所有开仓单的自定义订单id
     List<String> openOrderCustomOrderIds = tradeFutureOpenOrders.stream()
         .map(TradeFutureOpenOrder::getCustomOrderId).collect(Collectors.toList());
 
-    //获取所有未关闭的平仓单
+    //获取所有的平仓单
     List<TradeFutureCloseOrder> tradeFutureCloseOrders = tradeFutureCloseOrderMapper.selectList(
         Wrappers.<TradeFutureCloseOrder>lambdaQuery()
             .in(TradeFutureCloseOrder::getParentCustomOrderId, openOrderCustomOrderIds));
 
-    Map<String, List<TradeFutureOpenOrder>> tradeFutureOpenOrderMap = tradeFutureOpenOrders.stream()
-        .collect(Collectors.groupingBy(TradeFutureOpenOrder::getSymbol));
+    Map<String, TradeFutureOpenOrder> tradeFutureOpenOrderMap = tradeFutureOpenOrders.stream()
+        .collect(Collectors.toMap(TradeFutureOpenOrder::getCustomOrderId, Function.identity()));
 
     Map<String, List<TradeFutureCloseOrder>> tradeFutureCloseOrderMap = tradeFutureCloseOrders
         .stream()
         .collect(Collectors.groupingBy(TradeFutureCloseOrder::getParentCustomOrderId));
 
-    Map<String, List<TradeFuturePosition>> positionGroupMap = tradeFuturePositions.stream()
-        .collect(Collectors.groupingBy(TradeFuturePosition::getSymbol));
-    positionGroupMap.forEach((k, v) -> {
-      //这个交易对的所有开仓单
-      List<TradeFutureOpenOrder> tradeFutureOpenOrders1 = tradeFutureOpenOrderMap.get(k);
-      Map<String, List<TradeFutureOpenOrder>> collect = tradeFutureOpenOrders1.stream()
-          .collect(Collectors.groupingBy(TradeFutureOpenOrder::getPositionSide));
-      collect.forEach((kk, vv) -> {
-        PositionInfo positionInfo = new PositionInfo();
-        positionInfo.setSymbol(k);
-        positionInfo.setPositionSide(kk);
-        BigDecimal openOrderAllCost = vv.stream().map(TradeFutureOpenOrder::getCost)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        positionInfo.setCost(openOrderAllCost);
-        for (TradeFutureOpenOrder tradeFutureOpenOrder : vv) {
-          positionInfo.setOpenOrder(tradeFutureOpenOrder);
-          List<TradeFutureCloseOrder> tradeFutureCloseOrders1 = tradeFutureCloseOrderMap
-              .get(tradeFutureOpenOrder.getCustomOrderId());
-          positionInfo.setCloseOrders(tradeFutureCloseOrders1);
-          positionInfo.setOpenOrder(tradeFutureOpenOrder);
-          result.add(positionInfo);
-        }
-      });
+    tradeFutureOpenOrderMap.forEach((k,v)->{
+      List<TradeFutureCloseOrder> cleanOrders = tradeFutureCloseOrderMap.get(k);
+      PositionInfo positionInfo = new PositionInfo();
+      positionInfo.setPositionSide(v.getPositionSide());
+      positionInfo.setCost(v.getCost());
+      positionInfo.setSymbol(v.getSymbol());
+      positionInfo.setOpenOrder(v);
+      positionInfo.setCloseOrders(cleanOrders);
+      result.add(positionInfo);
     });
+
     return result;
   }
 

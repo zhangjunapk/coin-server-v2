@@ -236,6 +236,7 @@ public class TradeService {
 
     tradeFutureOpenOrder.setLeverage(leverage);
     tradeFutureOpenOrder.setDealTime(new Date());
+    tradeFutureOpenOrder.setChildState(TradeOrderStateEnum.WAIT.getCode());
     tradeFutureOpenOrderMapper.insert(tradeFutureOpenOrder);
   }
 
