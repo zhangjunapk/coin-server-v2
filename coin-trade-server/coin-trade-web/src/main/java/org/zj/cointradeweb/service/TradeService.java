@@ -320,6 +320,10 @@ public class TradeService {
         //平仓时间
         otherCloseOrder.setDealTime(new Date());
         tradeFutureCloseOrderMapper.updateById(otherCloseOrder);
+
+        //update open order child state to all done
+        tradeFutureOpenOrder.setChildState(TradeOrderStateEnum.Filled.getCode());
+        tradeFutureOpenOrderMapper.updateById(tradeFutureOpenOrder);
       }
     }
   }

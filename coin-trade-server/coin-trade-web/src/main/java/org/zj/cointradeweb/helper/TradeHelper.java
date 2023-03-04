@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.PostConstruct;
+
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,17 +67,22 @@ public class TradeHelper {
    * @param tradeFutureUsdtVo
    */
   public boolean trade(ExchangeEnum exchangeEnum, TradeFutureUsdtVo tradeFutureUsdtVo) {
-    log.info("side:{},positionSide:{}", tradeFutureUsdtVo.getSide(), tradeFutureUsdtVo.getPositionSide());
-    boolean b = map.get(exchangeEnum).doTrade(tradeFutureUsdtVo);
-    log.info("下单结果:{}", b);
-    if (!b) {
-      //如果是平仓单没有交易成功
-      if (orderUtil.isUsdtFutureClose(tradeFutureUsdtVo)) {
-        //发送mq，通知那边把这个平仓单塞到redis队列里面，不断检测平仓单是否达到条件，然后执行
-        TradeFutureUsdtCloseFailVo tradeFutureUsdtCloseFailVo = new TradeFutureUsdtCloseFailVo();
-        BeanUtils.copyProperties(tradeFutureUsdtVo, tradeFutureUsdtCloseFailVo);
-        applicationEventPublisher.publishEvent(tradeFutureUsdtCloseFailVo);
+    log.info("trade,param:{}", JSON.toJSONString(tradeFutureUsdtVo));
+    boolean b = false;
+    try {
+      b = map.get(exchangeEnum).doTrade(tradeFutureUsdtVo);
+      log.info("下单结果:{}", b);
+      if (!b) {
+        //如果是平仓单没有交易成功
+        if (orderUtil.isUsdtFutureClose(tradeFutureUsdtVo)) {
+          //发送mq，通知那边把这个平仓单塞到redis队列里面，不断检测平仓单是否达到条件，然后执行
+          TradeFutureUsdtCloseFailVo tradeFutureUsdtCloseFailVo = new TradeFutureUsdtCloseFailVo();
+          BeanUtils.copyProperties(tradeFutureUsdtVo, tradeFutureUsdtCloseFailVo);
+          applicationEventPublisher.publishEvent(tradeFutureUsdtCloseFailVo);
+        }
       }
+    } catch (Exception e) {
+      e.printStackTrace();
     }
     return b;
   }

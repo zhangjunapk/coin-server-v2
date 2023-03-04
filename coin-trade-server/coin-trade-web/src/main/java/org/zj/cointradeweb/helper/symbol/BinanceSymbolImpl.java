@@ -3,15 +3,19 @@ package org.zj.cointradeweb.helper.symbol;
 import com.binance.client.RequestOptions;
 import com.binance.client.SyncRequestClient;
 import com.binance.client.model.market.SymbolPrice;
-import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.zj.cointradeweb.constant.ExchangeEnum;
+import org.zj.cointradeweb.exception.PriceException;
+
+import java.util.List;
 
 /**
  * @author ZhangJun
  */
 @Component
+@Slf4j
 public class BinanceSymbolImpl implements ISymbol {
 
   @Override
@@ -35,6 +39,6 @@ public class BinanceSymbolImpl implements ISymbol {
     if (!CollectionUtils.isEmpty(symbolPriceTicker)) {
       return symbolPriceTicker.get(0);
     }
-    return new SymbolPrice();
+    throw new PriceException("latestPrice get null");
   }
 }

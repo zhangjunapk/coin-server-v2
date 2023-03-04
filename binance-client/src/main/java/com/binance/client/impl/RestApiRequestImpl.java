@@ -480,6 +480,9 @@ class RestApiRequestImpl {
 
         request.jsonParser = (jsonWrapper -> {
             List<SymbolPrice> result = new LinkedList<>();
+            if(jsonWrapper.getJson().isEmpty()){
+                return result;
+            }
             JsonWrapperArray dataArray = new JsonWrapperArray(new JSONArray());
             if (jsonWrapper.containKey("data")) {
                 dataArray = jsonWrapper.getJsonArray("data");

@@ -77,11 +77,15 @@ public class TradeFutureOpenOrder {
    */
   private String openOrderId;
   /**
-   * 订单状态  1未成交 2已成交 3已取消
+   * 订单状态  0未成交 1已成交 2已取消
    *
    * @see TradeOrderStateEnum
    */
   private Integer state;
+  /**
+   * child order state 1未成交 2已成交 3已取消
+   */
+  private Integer childState;
   /**
    * 成交时间
    */
