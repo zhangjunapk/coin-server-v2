@@ -163,6 +163,15 @@ public class OrderService {
       Map<String, SymbolPrice> symbolPriceMap,
       HashOperations<String, String, String> hashOperations, String name, String key) {
 
+    //get parent open order state
+    String parentCustomOrderId = tradeFutureUsdtCloseFailVo.getParentCustomOrderId();
+    TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMapper.selectOne(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
+            .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
+
+    if(Objects.nonNull(tradeFutureOpenOrder)&&Objects.equals(tradeFutureOpenOrder.getChildState(), TradeOrderStateEnum.Filled.getCode())){
+      log.info("openOrder child has bean deal:{}",parentCustomOrderId);
+      return;
+    }
     String symbol = tradeFutureUsdtCloseFailVo.getSymbol();
     SymbolPrice symbolPrice = symbolPriceMap.get(symbol);
     boolean usdtFutureCloseLong = orderUtil.isUsdtFutureCloseLong(tradeFutureUsdtCloseFailVo);
