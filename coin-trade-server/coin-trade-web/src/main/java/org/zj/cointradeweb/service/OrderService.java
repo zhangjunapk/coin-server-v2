@@ -60,20 +60,21 @@ public class OrderService {
    * 检测usdt平仓单是否交易成功 交易成功修改状态，更新持仓信息(清掉)
    */
   public void processUsdtFutureCloseOrder() {
+    //开仓单订单列表
+    List<TradeFutureOpenOrder> tradeFutureOpenOrders = tradeFutureOpenOrderMapper
+        .selectList(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
+            .eq(TradeFutureOpenOrder::getChildState, TradeOrderStateEnum.WAIT.getCode()));
+
+    if(CollectionUtils.isEmpty(tradeFutureOpenOrders)){
+      return;
+    }
+
+    List<String> openOrderCustomIds = tradeFutureOpenOrders.stream().map(TradeFutureOpenOrder::getCustomOrderId).collect(Collectors.toList());
     List<TradeFutureCloseOrder> tradeFutureCloseOrders = tradeFutureCloseOrderMapper.selectList(
-        Wrappers.<TradeFutureCloseOrder>lambdaQuery().eq(TradeFutureCloseOrder::getState,
-            TradeOrderStateEnum.WAIT.getCode()));
+            Wrappers.<TradeFutureCloseOrder>lambdaQuery().in(TradeFutureCloseOrder::getParentCustomOrderId, openOrderCustomIds));
     if (CollectionUtils.isEmpty(tradeFutureCloseOrders)) {
       return;
     }
-    //开仓单订单列表
-    List<String> openCustomOrderIds = tradeFutureCloseOrders.stream()
-        .map(TradeFutureCloseOrder::getParentCustomOrderId).collect(
-            Collectors.toList());
-
-    List<TradeFutureOpenOrder> tradeFutureOpenOrders = tradeFutureOpenOrderMapper
-        .selectList(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
-            .in(TradeFutureOpenOrder::getCustomOrderId, openCustomOrderIds));
 
     Map<String, TradeFutureOpenOrder> tradeFutureOpenOrderMap = tradeFutureOpenOrders.stream()
         .collect(
