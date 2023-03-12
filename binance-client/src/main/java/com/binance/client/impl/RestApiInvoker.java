@@ -65,6 +65,10 @@ abstract class RestApiInvoker {
     }
     static InputStream getProperties(){
         InputStream resourceAsStream = RestApiInvoker.class.getClassLoader().getResourceAsStream("application.yml");
+        if(Objects.isNull(resourceAsStream)){
+            log.info("null application.yml");
+            return null;
+        }
         Map<String, LinkedHashMap<String,LinkedHashMap>> map = new Yaml().loadAs(resourceAsStream, Map.class);
         String active = (String) Optional.ofNullable(map)
                 .map(item -> item.get("spring"))
