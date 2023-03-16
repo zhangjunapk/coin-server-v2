@@ -10,6 +10,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
@@ -142,7 +143,9 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
       Order order = syncRequestClient.getOrder(symbol, null, customOrderId);
       //根据订单状态，返回
       String status = order.getStatus();
-      return Objects.equals("FILLED", status);
+      log.info("orderId:{},symbol:{},status:{}",customOrderId,symbol,status);
+      //expired or filled
+      return Arrays.asList("EXPIRED","FILLED","CANCELED").contains(status);
     } catch (Exception e) {
       e.printStackTrace();
       return false;
