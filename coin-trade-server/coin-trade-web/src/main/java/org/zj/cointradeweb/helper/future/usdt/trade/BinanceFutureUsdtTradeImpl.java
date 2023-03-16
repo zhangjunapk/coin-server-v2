@@ -3,6 +3,7 @@ package org.zj.cointradeweb.helper.future.usdt.trade;
 import com.alibaba.fastjson.JSON;
 import com.binance.client.RequestOptions;
 import com.binance.client.SyncRequestClient;
+import com.binance.client.exception.BinanceApiException;
 import com.binance.client.model.ResponseResult;
 import com.binance.client.model.enums.OrderType;
 import com.binance.client.model.trade.Order;
@@ -122,8 +123,18 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     SyncRequestClient syncRequestClient = SyncRequestClient
         .create(userSecret.getAk(), userSecret.getSk(),
             options);
-    Order order = syncRequestClient.cancelOrder(symbol, null, customOrderId);
-    log.info("币安取消订单结果:{}", JSON.toJSONString(order));
+    try {
+      Order order = syncRequestClient.cancelOrder(symbol, null, customOrderId);
+      log.info("币安取消订单结果:{}", JSON.toJSONString(order));
+    }catch (BinanceApiException e){
+      e.printStackTrace();
+      String errType = e.getErrType();
+      if(Objects.equals("-2011",errType)){
+        //order reject
+        return true;
+      }
+      return false;
+    }
     return true;
   }
 
