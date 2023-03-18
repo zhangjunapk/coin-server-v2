@@ -129,7 +129,9 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     }catch (BinanceApiException e){
       e.printStackTrace();
       String errType = e.getErrType();
-      if(Objects.equals("-2011",errType)){
+      log.info("errType:{}",errType);
+      log.info("message:{}",e.getMessage());
+      if(e.getMessage().contains("-2011")){
         //order reject
         return true;
       }
