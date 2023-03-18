@@ -326,6 +326,11 @@ public class TradeService {
         tradeFutureOpenOrder.setChildState(TradeOrderStateEnum.Filled.getCode());
         tradeFutureOpenOrderMapper.updateById(tradeFutureOpenOrder);
       }
+    }else{
+      //other order in redis
+      //or not set
+      tradeFutureOpenOrder.setChildState(TradeOrderStateEnum.Filled.getCode());
+      tradeFutureOpenOrderMapper.updateById(tradeFutureOpenOrder);
     }
   }
 
