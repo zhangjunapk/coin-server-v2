@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 import org.zj.coin.config.common.po.UserStrategy;
+import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.config.common.vo.UserStrategyRateVo;
 
 /**
@@ -18,4 +19,10 @@ public interface UserStrategyRateMapper extends BaseMapper<UserStrategy> {
    * @return
    */
   List<UserStrategyRateVo> selectStrateRateList(@Param("strategyCode") String strategyCode);
+
+  /**
+   * incr asset rate
+   * @param param
+   */
+  void incrAssetRate(@Param("param") UpdateAssetRateParam param);
 }

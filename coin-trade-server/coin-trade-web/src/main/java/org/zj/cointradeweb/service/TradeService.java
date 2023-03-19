@@ -5,14 +5,18 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.MessageFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
+
+import com.binance.client.model.enums.OrderType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
+import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
@@ -276,29 +280,41 @@ public class TradeService {
    * @param param
    */
   public void handleFutureCloseOrderFilled(TradeFutureUsdtCloseFilledVo param) {
+    //handle order position
+    handleFutureCloseOrderFilledOrderPosition(param);
+    //handle rate
+    handleFutureCloseOrderFilledAssetRate(param);
+  }
+
+  /**
+   * handle order state position
+   * @param param
+   */
+  private void handleFutureCloseOrderFilledOrderPosition(TradeFutureUsdtCloseFilledVo param){
+
     String parentCustomOrderId = param.getParentCustomOrderId();
     TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMapper
-        .selectOne(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
-            .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
+            .selectOne(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
+                    .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
     TradeFuturePosition tradeFuturePosition = tradeFuturePositionMapper
-        .selectOne(Wrappers.<TradeFuturePosition>lambdaQuery()
-            .eq(TradeFuturePosition::getUserId, tradeFutureOpenOrder.getUserId())
-            .eq(TradeFuturePosition::getStrategyCode, tradeFutureOpenOrder.getStrategyCode())
-            .eq(TradeFuturePosition::getSymbol, tradeFutureOpenOrder.getSymbol())
-            .eq(TradeFuturePosition::getPositionSide, tradeFutureOpenOrder.getPositionSide()));
+            .selectOne(Wrappers.<TradeFuturePosition>lambdaQuery()
+                    .eq(TradeFuturePosition::getUserId, tradeFutureOpenOrder.getUserId())
+                    .eq(TradeFuturePosition::getStrategyCode, tradeFutureOpenOrder.getStrategyCode())
+                    .eq(TradeFuturePosition::getSymbol, tradeFutureOpenOrder.getSymbol())
+                    .eq(TradeFuturePosition::getPositionSide, tradeFutureOpenOrder.getPositionSide()));
     if (Objects.nonNull(tradeFuturePosition)) {
       BigDecimal marginAsset = tradeFuturePosition.getMarginAsset();
       BigDecimal afterMarginAsset = marginAsset.subtract(tradeFutureOpenOrder.getCost());
 
       log.info("当前持仓:{},止损单填充的保证金:{},持仓更新后:{}", marginAsset, tradeFutureOpenOrder.getCost(),
-          afterMarginAsset);
+              afterMarginAsset);
 
       tradeFuturePosition.setMarginAsset(afterMarginAsset);
       tradeFuturePositionMapper.updateById(tradeFuturePosition);
     }
     //这个平仓单设置状态为已成交
     TradeFutureCloseOrder tradeFutureCloseOrder = tradeFutureCloseOrderMapper
-        .selectById(param.getId());
+            .selectById(param.getId());
     if (Objects.nonNull(tradeFutureCloseOrder)) {
       tradeFutureCloseOrder.setState(TradeOrderStateEnum.Filled.getCode());
       //平仓单成交时间
@@ -311,11 +327,11 @@ public class TradeService {
     ExchangeEnum of = ExchangeEnum.of(exchange);
     //获取这个开仓单的另一个订单，然后取消
     TradeFutureCloseOrder otherCloseOrder = tradeFutureCloseOrderMapper
-        .getOtherCloseOrder(tradeFutureOpenOrder.getCustomOrderId(), param.getCustomOrderId());
+            .getOtherCloseOrder(tradeFutureOpenOrder.getCustomOrderId(), param.getCustomOrderId());
     if (Objects.nonNull(otherCloseOrder)) {
       //取消另一个平仓单
       boolean b = tradeHelper
-          .cancelUsdtFutureCloseOrder(of, tradeFutureOpenOrder, otherCloseOrder, userSecret);
+              .cancelUsdtFutureCloseOrder(of, tradeFutureOpenOrder, otherCloseOrder, userSecret);
       if (b) {
         otherCloseOrder.setState(TradeOrderStateEnum.Cancel.getCode());
         //平仓时间
@@ -333,6 +349,36 @@ public class TradeService {
       tradeFutureOpenOrderMapper.updateById(tradeFutureOpenOrder);
     }
   }
+
+  /**
+   * set asset rate when close order deal
+   * @param param
+   */
+  private void handleFutureCloseOrderFilledAssetRate(TradeFutureUsdtCloseFilledVo param){
+    OrderType lookup = OrderType.lookup(param.getType());
+    String parentCustomOrderId = param.getParentCustomOrderId();
+    TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMapper.selectOne(Wrappers.<TradeFutureOpenOrder>lambdaQuery().eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
+    if(Objects.isNull(tradeFutureOpenOrder)){
+      log.info("open order not found:{}",param.getParentCustomOrderId());
+      return;
+    }
+    Double incrAssetRate=0D;
+    if(Arrays.asList(OrderType.TAKE_PROFIT,OrderType.TAKE_PROFIT_MARKET).contains(lookup)){
+      //profit order deal
+      incrAssetRate=0.05D;
+    }else if(Arrays.asList(OrderType.STOP,OrderType.STOP_MARKET).contains(lookup)){
+      //stop order deal
+      incrAssetRate=-0.05D;
+    }
+    UpdateAssetRateParam updateAssetRateParam = new UpdateAssetRateParam();
+    updateAssetRateParam.setUserId(tradeFutureOpenOrder.getUserId());
+    updateAssetRateParam.setStrategyCode(tradeFutureOpenOrder.getStrategyCode());
+    updateAssetRateParam.setRateIncr(incrAssetRate);
+    log.info("close order deal ,customOrderId:{},type:{}",param.getCustomOrderId(),param.getType());
+    log.info("incr asset rate:{}",incrAssetRate);
+    configFeign.incrAssetRate(updateAssetRateParam);
+  }
+
 
   /**
    * 平仓单提交失败，写入到redis，自动任务轮训执行

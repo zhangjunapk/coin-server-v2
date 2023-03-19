@@ -7,4 +7,9 @@
            left join user_secret usec on usec.id = uss.user_id
     where uss.strategy_code = #{strategyCode} and usec.state=1
   </select>
+  <update id="incrAssetRate">
+      update user_strategy_rate
+      set max_asset_rate=max_asset_rate + #{rateIncr}
+      where user_id = #{userId} and strategy_code = #{strategyCode}
+  </update>
 </mapper>

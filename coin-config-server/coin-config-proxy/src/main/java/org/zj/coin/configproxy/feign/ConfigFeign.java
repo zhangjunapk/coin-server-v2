@@ -3,11 +3,14 @@ package org.zj.coin.configproxy.feign;
 import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.zj.coin.config.common.po.Strategy;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.po.UserStrategy;
+import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.config.common.vo.UserStrategyRateVo;
 
 /**
@@ -78,4 +81,11 @@ public interface ConfigFeign {
    */
   @GetMapping("/config/user/userStrategy")
   List<UserStrategy> getUserStrategy(@RequestParam("userId")Long userId);
+
+  /**
+   * incr asset rate
+   * @param param
+   */
+  @PostMapping("/config/user/incrAssetRate")
+  void incrAssetRate(@RequestBody UpdateAssetRateParam param);
 }

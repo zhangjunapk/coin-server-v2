@@ -3,12 +3,14 @@ package org.zj.coin.configweb.server;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.zj.coin.config.common.po.Strategy;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.po.UserStrategy;
+import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.config.common.vo.UserStrategyRateVo;
 import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.coin.configweb.service.StrategyService;
@@ -112,5 +114,15 @@ public class ConfigServer implements ConfigFeign {
   @GetMapping("/user/userStrategy")
   public List<UserStrategy> getUserStrategy(@RequestParam("userId") Long userId) {
     return userService.getUserStrategy(userId);
+  }
+
+  /**
+   * incr asset rate
+   * @param param
+   */
+  @Override
+  @PostMapping("/config/user/incrAssetRate")
+  public void incrAssetRate(UpdateAssetRateParam param) {
+    userService.incrAssetRate(param);
   }
 }
