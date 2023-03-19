@@ -121,7 +121,7 @@ public class ConfigServer implements ConfigFeign {
    * @param param
    */
   @Override
-  @PostMapping("/config/user/incrAssetRate")
+  @PostMapping("/user/incrAssetRate")
   public void incrAssetRate(UpdateAssetRateParam param) {
     userService.incrAssetRate(param);
   }
