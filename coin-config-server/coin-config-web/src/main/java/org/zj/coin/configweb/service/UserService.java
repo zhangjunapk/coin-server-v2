@@ -81,19 +81,19 @@ public class UserService {
       return;
     }
     BigDecimal avgRate = BigDecimal.ONE
-            .divide(BigDecimal.valueOf(strategyCount), RoundingMode.FLOOR);
+            .divide(BigDecimal.valueOf(strategyCount),2, RoundingMode.FLOOR);
 
     BigDecimal shouldMin =avgRate.divide(BigDecimal.valueOf(2),RoundingMode.FLOOR);
-    BigDecimal shouldMax = avgRate.subtract(BigDecimal.valueOf(2));
+    BigDecimal shouldMax = avgRate.multiply(BigDecimal.valueOf(2));
 
     BigDecimal afterRate = BigDecimal.valueOf(param.getRateIncr()).add(userStrategy.getMaxAssetRate());
 
     if(afterRate.compareTo(shouldMin)<=0){
       log.info("less min,incr rate:{},afterRate:{},minRate:{}",param.getRateIncr(),afterRate,shouldMin);
-      return;
+      afterRate=shouldMin;
     }else if(afterRate.compareTo(shouldMax) > 0){
       log.info("over max,incr rate:{},afterRate:{},maxRate:{}",param.getRateIncr(),afterRate,shouldMax);
-      return;
+      afterRate=shouldMax;
     }
     log.info("set assetRate,userId:{} symbol:{} from:{},to:{}", param.getUserId(), param.getStrategyCode(),userStrategy.getMaxAssetRate(), afterRate);
     userStrategyRateMapper.incrAssetRate(param);

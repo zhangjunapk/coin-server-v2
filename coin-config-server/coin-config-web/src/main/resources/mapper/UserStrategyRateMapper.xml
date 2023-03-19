@@ -8,8 +8,8 @@
     where uss.strategy_code = #{strategyCode} and usec.state=1
   </select>
   <update id="incrAssetRate">
-      update user_strategy_rate
-      set max_asset_rate=max_asset_rate + #{rateIncr}
-      where user_id = #{userId} and strategy_code = #{strategyCode}
+      update user_strategy
+      set max_asset_rate=max_asset_rate + #{param.rateIncr}
+      where user_id = #{param.userId} and strategy_code = #{param.strategyCode}
   </update>
 </mapper>
