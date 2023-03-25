@@ -56,10 +56,19 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     setQuantity(tradeFutureUsdtVo);
     JsonObject jsonObject = convertParam(tradeFutureUsdtVo);
     jsonArray.add(jsonObject);
-    log.info("提交订单到交易所,参数:{}", jsonArray);
-    List<Object> objects = syncRequestClient.postBatchOrders(jsonArray.toString());
-    log.info("提交订单到交易所，响应:{}", JSON.toJSONString(objects));
-    //发送本地消息，写表，订单表，持仓表，更新资金使用比例
+    try {
+      log.info("提交订单到交易所,参数:{}", jsonArray);
+      List<Object> objects = syncRequestClient.postBatchOrders(jsonArray.toString());
+      log.info("提交订单到交易所，响应:{}", JSON.toJSONString(objects));
+      //发送本地消息，写表，订单表，持仓表，更新资金使用比例
+      return handleTradeResponse(tradeFutureUsdtVo, objects);
+    } catch (Exception e){
+      e.printStackTrace();
+      return false;
+    }
+  }
+
+  private boolean handleTradeResponse(TradeFutureUsdtVo tradeFutureUsdtVo,List<Object> objects){
     for (Object object : objects) {
       if (object instanceof ResponseResult) {
         //交易失败
@@ -88,7 +97,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
           tradeFutureUsdtCloseSuccessVo.setOpenOrderId(String.valueOf(order.getOrderId()));
           //开仓单id
           tradeFutureUsdtCloseSuccessVo
-              .setParentCustomOrderId(tradeFutureUsdtVo.getParentCustomOrderId());
+                  .setParentCustomOrderId(tradeFutureUsdtVo.getParentCustomOrderId());
           applicationEventPublisher.publishEvent(tradeFutureUsdtCloseSuccessVo);
         }
       }
