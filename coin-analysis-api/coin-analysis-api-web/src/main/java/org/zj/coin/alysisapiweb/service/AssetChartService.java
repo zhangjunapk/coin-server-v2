@@ -2,15 +2,7 @@ package org.zj.coin.alysisapiweb.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.binance.client.model.enums.OrderType;
-import java.math.BigDecimal;
-import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.apache.commons.lang3.time.DateUtils;
@@ -24,9 +16,15 @@ import org.zj.coin.anlysisapicommon.request.StrategyAssetChartParam;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 
+import java.math.BigDecimal;
+import java.text.ParseException;
+import java.util.*;
+import java.util.stream.Collectors;
+
 /**
  * @author ZhangJun
  */
+@Slf4j
 @Service
 public class AssetChartService {
 
@@ -107,24 +105,17 @@ public class AssetChartService {
   private void handleItem(Date date, Map<String, Object> item, List<String> strategies,
       List<TradeFutureCloseOrder> closeOrders, Map<String, TradeFutureOpenOrder> openOrderIdMap) {
     item.put("name", DateFormatUtils.format(date, "yyyy-MM-dd"));
+    for (String strategy : strategies) {
+      item.put(strategy, BigDecimal.ZERO);
+    }
     for (TradeFutureCloseOrder closeOrder : closeOrders) {
       String parentCustomOrderId = closeOrder.getParentCustomOrderId();
       TradeFutureOpenOrder tradeFutureOpenOrder = openOrderIdMap.get(parentCustomOrderId);
       String strategyCode = tradeFutureOpenOrder.getStrategyCode();
       BigDecimal profit = profit(tradeFutureOpenOrder, closeOrder);
       BigDecimal currentProfit = (BigDecimal) item.get(strategyCode);
-      if (Objects.isNull(currentProfit)) {
-        item.put(strategyCode, profit);
-      } else {
-        BigDecimal add = currentProfit.add(profit);
-        item.put(strategyCode, add);
-      }
-    }
-    for (String strategy : strategies) {
-      BigDecimal bigDecimal = (BigDecimal) item.get(strategy);
-      if (Objects.isNull(bigDecimal)) {
-        item.put(strategy, BigDecimal.ZERO);
-      }
+      BigDecimal add = currentProfit.add(profit);
+      item.put(strategyCode, add);
     }
   }
 
