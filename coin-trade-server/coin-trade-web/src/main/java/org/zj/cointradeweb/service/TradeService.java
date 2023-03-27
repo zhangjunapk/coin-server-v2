@@ -319,6 +319,7 @@ public class TradeService {
       tradeFutureCloseOrder.setState(TradeOrderStateEnum.Filled.getCode());
       //平仓单成交时间
       tradeFutureCloseOrder.setDealTime(new Date());
+      log.info("closeOrder set state,id:{},state:{}",tradeFutureCloseOrder.getCustomOrderId(),tradeFutureCloseOrder.getState());
       tradeFutureCloseOrderMapper.updateById(tradeFutureCloseOrder);
     }
     //获取用户秘钥信息
@@ -336,6 +337,7 @@ public class TradeService {
         otherCloseOrder.setState(TradeOrderStateEnum.Cancel.getCode());
         //平仓时间
         otherCloseOrder.setDealTime(new Date());
+        log.info("closeOrder set state,id:{},state:{}",otherCloseOrder.getCustomOrderId(),otherCloseOrder.getState());
         tradeFutureCloseOrderMapper.updateById(otherCloseOrder);
 
         //update open order child state to all done
@@ -362,7 +364,7 @@ public class TradeService {
       log.info("open order not found:{}",param.getParentCustomOrderId());
       return;
     }
-    Double incrAssetRate=0D;
+    double incrAssetRate=0D;
     if(Arrays.asList(OrderType.TAKE_PROFIT,OrderType.TAKE_PROFIT_MARKET).contains(lookup)){
       //profit order deal
       incrAssetRate=0.05D;

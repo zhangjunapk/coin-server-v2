@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.binance.client.model.market.SymbolPrice;
 import com.google.gson.Gson;
 import java.text.MessageFormat;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -88,7 +85,12 @@ public class OrderService {
     Map<Long, UserSecret> userSecretMap = userSecrets.stream()
         .collect(Collectors.toMap(UserSecret::getId, userSecret -> userSecret));
 
+    Set<String> dealCloseOrderParentCustomIds=new HashSet<>();
     for (TradeFutureCloseOrder tradeFutureCloseOrder : tradeFutureCloseOrders) {
+      //continue when check other child order
+      if(dealCloseOrderParentCustomIds.contains(tradeFutureCloseOrder.getParentCustomOrderId())){
+        continue;
+      }
       String openOrderId = tradeFutureCloseOrder.getParentCustomOrderId();
       TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMap.get(openOrderId);
       Long userId = tradeFutureOpenOrder.getUserId();
@@ -99,6 +101,8 @@ public class OrderService {
           .isUsdtFutureFilledCloseOrder(of, tradeFutureOpenOrder, tradeFutureCloseOrder,
               userSecret);
       if (filledCloseOrder) {
+        dealCloseOrderParentCustomIds.add(tradeFutureCloseOrder.getParentCustomOrderId());
+        log.info("closeOrder deal id:{}",tradeFutureCloseOrder.getCustomOrderId());
         TradeFutureUsdtCloseFilledVo tradeFutureUsdtCloseFilledVo = new TradeFutureUsdtCloseFilledVo();
         BeanUtils.copyProperties(tradeFutureCloseOrder, tradeFutureUsdtCloseFilledVo);
         applicationEventPublisher.publishEvent(tradeFutureUsdtCloseFilledVo);
