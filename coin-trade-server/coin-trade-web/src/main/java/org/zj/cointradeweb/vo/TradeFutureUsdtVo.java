@@ -12,9 +12,13 @@ import org.zj.cointradeweb.constant.ExchangeEnum;
 public class TradeFutureUsdtVo extends TradeFutureOpenMq {
 
   /**
-   * 用户id
+   * userId
    */
   private Long userId;
+  /**
+   * userSecretId
+   */
+  private Long userSecretId;
   /**
    * 交易所的ak
    */

@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class UpdateAssetRateParam {
-    private Long userId;
+    private Long userSecretId;
     private String strategyCode;
     private Double rateIncr;
 }

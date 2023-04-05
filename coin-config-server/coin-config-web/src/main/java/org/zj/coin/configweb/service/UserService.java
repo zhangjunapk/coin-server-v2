@@ -1,20 +1,21 @@
 package org.zj.coin.configweb.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.po.UserStrategy;
 import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.configweb.dao.UserSecretMapper;
 import org.zj.coin.configweb.dao.UserStrategyMapper;
 import org.zj.coin.configweb.dao.UserStrategyRateMapper;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * @author ZhangJun
@@ -34,33 +35,37 @@ public class UserService {
   /**
    * 获取用户秘钥列表
    *
-   * @param userIds
+   * @param userSecretIds
    * @return
    */
-  public List<UserSecret> getUserSecrets(List<Long> userIds) {
+  public List<UserSecret> getUserSecrets(List<Long> userSecretIds) {
+    LambdaQueryWrapper<UserSecret> userSecretLambdaQueryWrapper = Wrappers.<UserSecret>lambdaQuery();
+    if(!CollectionUtils.isEmpty(userSecretIds)){
+      userSecretLambdaQueryWrapper.in(UserSecret::getId, userSecretIds);
+    }
     return userSecretMapper
-        .selectList(Wrappers.<UserSecret>lambdaQuery().in(UserSecret::getId, userIds));
+        .selectList(userSecretLambdaQueryWrapper);
   }
 
   /**
    * 获取单个用户的秘钥信息
    *
-   * @param userId
+   * @param userSecretId
    * @return
    */
-  public UserSecret getUserSecret(Long userId) {
-    return userSecretMapper.selectById(userId);
+  public UserSecret getUserSecret(Long userSecretId) {
+    return userSecretMapper.selectById(userSecretId);
   }
 
   /**
    * 获取用户启用的策略
    *
-   * @param userId
+   * @param userSecretId
    * @return
    */
-  public List<UserStrategy> getUserStrategy(Long userId) {
+  public List<UserStrategy> getUserStrategy(Long userSecretId) {
     return userStrategyMapper.selectList(Wrappers.<UserStrategy>lambdaQuery()
-        .eq(UserStrategy::getUserId, userId));
+        .eq(UserStrategy::getUserSecretId, userSecretId));
   }
 
   /**
@@ -68,16 +73,9 @@ public class UserService {
    * @param param
    */
   public void incrAssetRate(UpdateAssetRateParam param) {
-    Long strategyCount = userStrategyRateMapper.selectCount(Wrappers.<UserStrategy>lambdaQuery().eq(UserStrategy::getUserId, param.getUserId()));
+    Long strategyCount = userStrategyRateMapper.selectCount(Wrappers.<UserStrategy>lambdaQuery().eq(UserStrategy::getUserSecretId, param.getUserSecretId()));
     if(Objects.isNull(strategyCount)||Objects.equals(0L,strategyCount)){
-      log.info("strategy count is zero,userId:{}",param.getUserId());
-      return;
-    }
-    UserStrategy userStrategy = userStrategyRateMapper.selectOne(Wrappers.<UserStrategy>lambdaQuery()
-            .eq(UserStrategy::getUserId, param.getUserId())
-            .eq(UserStrategy::getStrategyCode, param.getStrategyCode()));
-    if(Objects.isNull(userStrategy)){
-      log.info("strategy not found,code:{},userId:{}",param.getStrategyCode(),param.getUserId());
+      log.info("strategy count is zero,userSecretId:{}",param.getUserSecretId());
       return;
     }
     BigDecimal avgRate = BigDecimal.ONE
@@ -86,16 +84,14 @@ public class UserService {
     BigDecimal shouldMin =avgRate.divide(BigDecimal.valueOf(2),RoundingMode.FLOOR);
     BigDecimal shouldMax = avgRate.multiply(BigDecimal.valueOf(2));
 
-    BigDecimal afterRate = BigDecimal.valueOf(param.getRateIncr()).add(userStrategy.getMaxAssetRate());
+    log.info("set assetRate,userSecretId:{} symbol:{},incr:{}", param.getUserSecretId(), param.getStrategyCode(),param.getRateIncr());
+    int i = userStrategyRateMapper.incrAssetRate(param.getUserSecretId(), param.getStrategyCode(),
+        param.getRateIncr(), shouldMax.doubleValue(), shouldMin.doubleValue());
+    log.info("update result:{}",i>0);
 
-    if(afterRate.compareTo(shouldMin)<=0){
-      log.info("less min,incr rate:{},afterRate:{},minRate:{}",param.getRateIncr(),afterRate,shouldMin);
-      afterRate=shouldMin;
-    }else if(afterRate.compareTo(shouldMax) > 0){
-      log.info("over max,incr rate:{},afterRate:{},maxRate:{}",param.getRateIncr(),afterRate,shouldMax);
-      afterRate=shouldMax;
-    }
-    log.info("set assetRate,userId:{} symbol:{} from:{},to:{}", param.getUserId(), param.getStrategyCode(),userStrategy.getMaxAssetRate(), afterRate);
-    userStrategyRateMapper.incrAssetRate(param);
+  }
+
+  public List<UserSecret> getUserSecretsByUserId(Long userId) {
+    return userSecretMapper.selectList(Wrappers.<UserSecret>lambdaQuery().eq(UserSecret::getUserId,userId));
   }
 }

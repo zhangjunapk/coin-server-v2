@@ -18,44 +18,40 @@ import org.springframework.stereotype.Component;
 @Component
 public class RedisUtil {
 
-    @Autowired
-    RedisTemplate redisTemplate;
+  @Autowired
+  RedisTemplate redisTemplate;
 
-    /**
-     * 把数据放到hash里面
-     */
-    public void hashOpsPut(String key,String hashKey,Object data){
-        redisTemplate.opsForHash().putIfAbsent(key,hashKey,new Gson().toJson(data));
-    }
+  /**
+   * 把数据放到hash里面
+   */
+  public void hashOpsPut(String key, String hashKey, Object data) {
+    redisTemplate.opsForHash().putIfAbsent(key, hashKey, new Gson().toJson(data));
+  }
 
-    /**
-     * 获取hash里面的对象
-     */
-    public <T> T hashOpsGet(String key,String hashKey,Class<T> clazz){
-        String data = (String) redisTemplate.opsForHash().get(key, hashKey);
-        return new Gson().fromJson(data,clazz);
-    }
+  public <T> HashOperations<String, String, T> opsForHash() {
+    return redisTemplate.opsForHash();
+  }
 
-    public <T> HashOperations<String,String,T> opsForHash(){
-        return redisTemplate.opsForHash();
-    }
+  /**
+   * put into list
+   * @param key
+   * @param value
+   */
+  public<T> void  listOpsPush(String key,T value){
+    redisTemplate.opsForList().rightPush(key,value);
+  }
 
-    /**
-     * redis自增序列，
-     * @param key
-     * @return
-     */
-    public Long incr(String key){
-        RedisAtomicLong redisAtomicLong = new RedisAtomicLong(key, redisTemplate.getConnectionFactory());
-        long andIncrement = redisAtomicLong.getAndIncrement();
-        redisAtomicLong.expire(25, TimeUnit.HOURS);
-        return andIncrement;
-    }
-
-    /**
-     * 删除里面的子key数据
-     */
-    public void hashOpsDel(String key,String hashKey){
-        redisTemplate.opsForHash().delete(key,hashKey);
-    }
+  /**
+   * redis自增序列，
+   *
+   * @param key
+   * @return
+   */
+  public Long incr(String key) {
+    RedisAtomicLong redisAtomicLong = new RedisAtomicLong(key,
+        redisTemplate.getConnectionFactory());
+    long andIncrement = redisAtomicLong.getAndIncrement();
+    redisAtomicLong.expire(25, TimeUnit.HOURS);
+    return andIncrement;
+  }
 }

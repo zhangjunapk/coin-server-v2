@@ -1,9 +1,11 @@
 package org.zj.cointradeweb.helper.future.usdt.trade;
 
+import java.util.function.Function;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.cointradeweb.constant.ExchangeEnum;
+import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.cointradeweb.vo.TradeFutureUsdtVo;
 
 /**
@@ -20,8 +22,8 @@ public interface IFutureUsdtTrade {
    * @param userSecret
    * @return
    */
-  boolean isFilledCloseOrder(TradeFutureOpenOrder tradeFutureOpenOrder,
-      TradeFutureCloseOrder tradeFutureCloseOrder, UserSecret userSecret);
+  void tryHandleFilledCloseOrder(TradeFutureOpenOrder tradeFutureOpenOrder,
+      TradeFutureCloseOrder tradeFutureCloseOrder, UserSecret userSecret, Function<TradeFutureUsdtCloseFilledVo,Void> successFunction);
 
   /**
    * 取消平仓单

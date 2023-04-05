@@ -1,6 +1,5 @@
 package org.zj.coin.tradeapi.web.controller;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -13,6 +12,8 @@ import org.zj.coin.tradeapi.common.request.PositionCleanRequest;
 import org.zj.coin.tradeapi.common.request.PositionListRequest;
 import org.zj.coin.tradeapi.common.response.PositionInfo;
 import org.zj.coin.tradeapi.web.service.PositionService;
+
+import java.util.List;
 
 /**
  * @author ZhangJun

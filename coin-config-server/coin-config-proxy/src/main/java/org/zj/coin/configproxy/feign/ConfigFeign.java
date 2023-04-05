@@ -37,14 +37,14 @@ public interface ConfigFeign {
   List<Symbol> getSymbolList();
 
   /**
-   * 获取指定用户，指定策略的资金使用比例
+   * 获取指定用户secretId，指定策略的资金使用比例
    *
-   * @param userId
+   * @param userSecretId
    * @param strategyCode
    * @return
    */
   @GetMapping("/config/user/strategyRate")
-  UserStrategy getStrategyRate(@RequestParam("userId") Long userId,
+  UserStrategy getStrategyRate(@RequestParam("userSecretId") Long userSecretId,
       @RequestParam("strategyCode") String strategyCode);
 
   /**
@@ -64,23 +64,31 @@ public interface ConfigFeign {
    * @return
    */
   @GetMapping("/config/user/userSecrets")
-  List<UserSecret> getUserSecrets(@RequestParam("userIds") List<Long> userIds);
+  List<UserSecret> getUserSecrets(@RequestParam(value = "userSecretIds",required = false) List<Long> userIds);
+
+  /**
+   * get userSecret list by userId
+   * @param userId
+   * @return
+   */
+  @GetMapping("/config/user/userSecretsByUserId")
+  List<UserSecret> getUserSecretsByUser(@RequestParam("userId")Long userId);
 
   /**
    * 获取用户秘钥
-   * @param userId
+   * @param userSecretId
    * @return
    */
   @GetMapping("/config/user/userSecret")
-  UserSecret getUserSecret(@RequestParam("userId") Long userId);
+  UserSecret getUserSecret(@RequestParam("userSecretId") Long userSecretId);
 
   /**
    * 获取用户启用的策略
-   * @param userId
+   * @param userSecretId
    * @return
    */
   @GetMapping("/config/user/userStrategy")
-  List<UserStrategy> getUserStrategy(@RequestParam("userId")Long userId);
+  List<UserStrategy> getUserStrategy(@RequestParam("userSecretId")Long userSecretId);
 
   /**
    * incr asset rate

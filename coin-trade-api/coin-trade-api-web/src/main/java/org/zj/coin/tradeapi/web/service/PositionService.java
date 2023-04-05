@@ -40,12 +40,10 @@ public class PositionService {
   public List<PositionInfo> positionInfos(PositionListRequest request) {
     log.info("交易策略:{}", request.getStrategyCode());
     List<PositionInfo> result = new ArrayList<>();
-    Long userId = request.getUserId();
-
     //获取所有未成交的开仓单
     List<TradeFutureOpenOrder> tradeFutureOpenOrders = tradeFutureOpenOrderMapper
         .selectList(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
-            .eq(TradeFutureOpenOrder::getUserId, userId)
+            .eq(TradeFutureOpenOrder::getUserSecretId, request.getUserSecretId())
             .eq(StringUtils.isNotBlank(request.getStrategyCode()),TradeFutureOpenOrder::getStrategyCode, request.getStrategyCode())
             .eq(TradeFutureOpenOrder::getChildState, TradeOrderStateEnum.WAIT.getCode())
         );

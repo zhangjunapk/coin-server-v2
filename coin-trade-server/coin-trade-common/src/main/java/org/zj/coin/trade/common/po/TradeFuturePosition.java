@@ -19,9 +19,9 @@ public class TradeFuturePosition {
   @TableId(type = IdType.AUTO)
   private Long id;
   /**
-   * 用户id
+   * userSecretId
    */
-  private Long userId;
+  private Long userSecretId;
   /**
    * 策略编码
    */

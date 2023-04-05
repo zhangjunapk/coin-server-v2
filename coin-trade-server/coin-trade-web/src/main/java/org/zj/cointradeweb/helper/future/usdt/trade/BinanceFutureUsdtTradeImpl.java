@@ -12,8 +12,10 @@ import com.google.gson.JsonObject;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,7 @@ import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.cointradeweb.constant.ExchangeEnum;
+import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseSuccessVo;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.cointradeweb.helper.LeverageHelper;
@@ -106,10 +109,17 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
   }
 
   @Override
-  public boolean isFilledCloseOrder(TradeFutureOpenOrder tradeFutureOpenOrder,
-      TradeFutureCloseOrder tradeFutureCloseOrder, UserSecret userSecret) {
-    return isFilled(tradeFutureOpenOrder.getSymbol(), tradeFutureCloseOrder.getCustomOrderId(),
+  public void tryHandleFilledCloseOrder(TradeFutureOpenOrder tradeFutureOpenOrder,
+      TradeFutureCloseOrder tradeFutureCloseOrder, UserSecret userSecret, Function<TradeFutureUsdtCloseFilledVo,Void> successFunction) {
+    Order order = getOrder(tradeFutureOpenOrder.getSymbol(),
+        tradeFutureCloseOrder.getCustomOrderId(),
         userSecret);
+    if(isFilled(order)){
+      TradeFutureUsdtCloseFilledVo tradeFutureUsdtCloseFilledVo = new TradeFutureUsdtCloseFilledVo();
+      BeanUtils.copyProperties(tradeFutureCloseOrder,tradeFutureUsdtCloseFilledVo);
+      tradeFutureUsdtCloseFilledVo.setDealTime(new Date(order.getUpdateTime()));
+      successFunction.apply(tradeFutureUsdtCloseFilledVo);
+    }
   }
 
   @Override
@@ -157,22 +167,38 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
    * @return
    */
   private boolean isFilled(String symbol, String customOrderId, UserSecret userSecret) {
-    RequestOptions options = new RequestOptions();
-    SyncRequestClient syncRequestClient = SyncRequestClient
-        .create(userSecret.getAk(), userSecret.getSk(), options);
+    Order order = getOrder(symbol, customOrderId, userSecret);
+    //expired or filled
+    return Arrays.asList("EXPIRED", "FILLED", "CANCELED").contains(order.getStatus());
+  }
+
+  /**
+   * check order filled by order
+   * @param order
+   * @return
+   */
+  private boolean isFilled(Order order){
+    return Arrays.asList("EXPIRED", "FILLED", "CANCELED").contains(order.getStatus());
+  }
+
+
+  private Order getOrder(String symbol, String customOrderId, UserSecret userSecret) {
     try {
+      RequestOptions options = new RequestOptions();
+      SyncRequestClient syncRequestClient = SyncRequestClient
+          .create(userSecret.getAk(), userSecret.getSk(), options);
       //找不到订单会报错，怀疑币安会删订单数据
       Order order = syncRequestClient.getOrder(symbol, null, customOrderId);
       //根据订单状态，返回
       String status = order.getStatus();
-      log.info("orderId:{},symbol:{},status:{}",customOrderId,symbol,status);
-      //expired or filled
-      return Arrays.asList("EXPIRED","FILLED","CANCELED").contains(status);
+      log.info("orderId:{},symbol:{},status:{}", customOrderId, symbol, status);
+      return order;
     } catch (Exception e) {
       e.printStackTrace();
-      return false;
+      return new Order();
     }
   }
+
 
   /**
    * 下单参数转换

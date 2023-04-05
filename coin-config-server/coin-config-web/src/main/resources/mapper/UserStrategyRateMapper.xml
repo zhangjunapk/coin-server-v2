@@ -4,12 +4,15 @@
   <select id="selectStrateRateList" resultType="org.zj.coin.config.common.vo.UserStrategyRateVo">
     select usec.*, uss.max_asset_rate
     from user_strategy uss
-           left join user_secret usec on usec.id = uss.user_id
+           left join user_secret usec on usec.id = uss.user_secret_id
     where uss.strategy_code = #{strategyCode} and usec.state=1
   </select>
   <update id="incrAssetRate">
-      update user_strategy
-      set max_asset_rate=max_asset_rate + #{param.rateIncr}
-      where user_id = #{param.userId} and strategy_code = #{param.strategyCode}
+    update user_strategy
+    set max_asset_rate=if(max_asset_rate + #{rateIncr}<![CDATA[ >]]>
+                          #{max}, #{max}, if(max_asset_rate + #{rateIncr}
+    <![CDATA[<]]> #{min}, #{min}, max_asset_rate + #{rateIncr}))
+    where user_secret_id = #{userSecretId}
+      and strategy_code = #{strategyCode}
   </update>
 </mapper>

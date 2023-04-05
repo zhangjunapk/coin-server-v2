@@ -1,0 +1,131 @@
+package org.zj.coin.alysisapiweb.service;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.ListOperations;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.zj.coin.alysisapiweb.component.RedisComponent;
+import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitRecordMapper;
+import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitStatisticsMapper;
+import org.zj.coin.alysisapiweb.helper.ProfitHandler;
+import org.zj.coin.anlysisapicommon.constant.RedisKeyConstant;
+import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitRecord;
+import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitStatistics;
+import org.zj.coin.config.common.constant.ExchangeEnum;
+import org.zj.coin.config.common.po.UserSecret;
+import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
+import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
+
+@Service
+public class TradeAnalysisTaskService {
+
+  @Autowired
+  private ConfigFeign configFeign;
+  @Autowired
+  private AnalysisTradeFutureUsdtProfitRecordMapper analysisTradeFutureUsdtProfitRecordMapper;
+  @Autowired
+  private AnalysisTradeFutureUsdtProfitStatisticsMapper analysisTradeFutureUsdtProfitStatisticsMapper;
+  @Autowired
+  private ProfitHandler profitHandler;
+  @Autowired
+  private RedisComponent redisComponent;
+
+  public void handleTradeFutureUsdtAnalysis() {
+
+    List<UserSecret> userStrategies = configFeign.getUserSecrets(null);
+    if (CollectionUtils.isEmpty(userStrategies)) {
+      return;
+    }
+    Map<Long, UserSecret> userSecretMap = userStrategies.stream()
+        .collect(Collectors.toMap(UserSecret::getId, item -> item));
+
+    ListOperations<String, TradeFutureUsdtListResponse> listOps = redisComponent.listOps();
+    int start = 0, end = 50;
+    while (true) {
+      List<TradeFutureUsdtListResponse> tradeFutureUsdtListResponses = listOps
+          .range(RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED, start, end);
+      if (CollectionUtils.isEmpty(tradeFutureUsdtListResponses)) {
+        return;
+      }
+      Map<String, List<TradeFutureUsdtListResponse>> dateOpenOrderMap = tradeFutureUsdtListResponses
+          .stream().collect(Collectors.groupingBy(tradeFutureUsdtListResponse -> {
+            AtomicReference<String> dateStr = new AtomicReference<>("");
+            tradeFutureUsdtListResponse.getTradeFutureCloseOrderList().stream()
+                .filter(tradeFutureCloseOrder -> Objects
+                    .equals(tradeFutureCloseOrder.getState(), TradeOrderStateEnum.Filled.getCode()))
+                .findFirst().ifPresent(tradeFutureCloseOrder -> {
+              dateStr
+                  .set(DateFormatUtils.format(tradeFutureCloseOrder.getDealTime(), "yyyy-MM-dd"));
+            });
+            return dateStr.get();
+          }));
+      dateOpenOrderMap.forEach((date, value) -> {
+        Map<Long, List<TradeFutureUsdtListResponse>> userOrderMap = value.stream().collect(
+            Collectors.groupingBy(
+                tradeFutureUsdtListResponse -> tradeFutureUsdtListResponse.getTradeFutureOpenOrder()
+                    .getUserSecretId()));
+        userOrderMap.forEach((userSecretId, mValue) -> {
+          UserSecret userSecret = userSecretMap.get(userSecretId);
+          doHandleProfit(date, userSecret, mValue);
+        });
+      });
+      start++;
+    }
+  }
+
+
+  private void doHandleProfit(String date, UserSecret userSecret,
+      List<TradeFutureUsdtListResponse> mValue) {
+    Integer exchange = userSecret.getExchange();
+    ExchangeEnum exchangeEnum = ExchangeEnum.of(exchange);
+    List<AnalysisTradeFutureUsdtProfitRecord> analysisTradeFutureUsdtProfitRecords = profitHandler
+        .handleProfit(exchangeEnum, date, userSecret, mValue);
+    List<AnalysisTradeFutureUsdtProfitStatistics> analysisTradeFutureUsdtProfitStatistics = analysisTradeFutureUsdtProfitStatisticsMapper
+        .selectList(Wrappers.<AnalysisTradeFutureUsdtProfitStatistics>lambdaQuery()
+            .eq(AnalysisTradeFutureUsdtProfitStatistics::getUserSecretId, userSecret.getId())
+            .eq(AnalysisTradeFutureUsdtProfitStatistics::getDate, date));
+    Map<String, AnalysisTradeFutureUsdtProfitStatistics> profitStatisticsMap = analysisTradeFutureUsdtProfitStatistics
+        .stream().collect(Collectors
+            .toMap(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode, item -> item));
+
+    List<AnalysisTradeFutureUsdtProfitStatistics> batchInsert = new ArrayList<>();
+    for (AnalysisTradeFutureUsdtProfitRecord analysisTradeFutureUsdtProfitRecord :
+        analysisTradeFutureUsdtProfitRecords) {
+      String symbol = analysisTradeFutureUsdtProfitRecord.getSymbol();
+      AnalysisTradeFutureUsdtProfitStatistics currentAnalysisTradeFutureUsdtProfitStatistics =
+          profitStatisticsMap.get(symbol);
+      if (Objects.isNull(currentAnalysisTradeFutureUsdtProfitStatistics)) {
+        AnalysisTradeFutureUsdtProfitStatistics insert = new AnalysisTradeFutureUsdtProfitStatistics();
+        insert.setProfit(analysisTradeFutureUsdtProfitRecord.getProfit());
+        insert.setDate(date);
+        insert.setStrategyCode(analysisTradeFutureUsdtProfitRecord.getStrategyCode());
+        insert.setUserSecretId(analysisTradeFutureUsdtProfitRecord.getUserSecretId());
+        batchInsert.add(insert);
+      } else {
+        BigDecimal profit = currentAnalysisTradeFutureUsdtProfitStatistics.getProfit();
+        currentAnalysisTradeFutureUsdtProfitStatistics
+            .setProfit(profit.add(analysisTradeFutureUsdtProfitRecord.getProfit()));
+        analysisTradeFutureUsdtProfitStatisticsMapper
+            .updateById(currentAnalysisTradeFutureUsdtProfitStatistics);
+      }
+    }
+
+    if (!CollectionUtils.isEmpty(analysisTradeFutureUsdtProfitRecords)) {
+      analysisTradeFutureUsdtProfitRecordMapper.insertBatch(analysisTradeFutureUsdtProfitRecords);
+    }
+
+    if (!CollectionUtils.isEmpty(batchInsert)) {
+      analysisTradeFutureUsdtProfitStatisticsMapper.insertBatch(batchInsert);
+    }
+  }
+}

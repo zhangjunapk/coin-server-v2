@@ -17,6 +17,10 @@ public class UserSecret {
    */
   private Long id;
   /**
+   * userId
+   */
+  private Long userId;
+  /**
    * 交易所类型
    *
    * @see ExchangeEnum

@@ -78,7 +78,14 @@
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
-
+    <dependency>
+      <groupId>org.zj</groupId>
+      <artifactId>coin-trade-proxy</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.zj.coin</groupId>
+      <artifactId>coin-analysis-api-common</artifactId>
+    </dependency>
   </dependencies>
 
 

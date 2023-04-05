@@ -56,13 +56,13 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
     }
     //获取这个用户当前使用的资金比例
     UserStrategy strategyRate = configFeign
-        .getStrategyRate(param.getUserId(), param.getStrategyCode());
+        .getStrategyRate(param.getUserSecretId(), param.getStrategyCode());
     //钱包类型 用户交易所 用户ak sk 获取钱包余额
     //策略当前持仓的所有保证金总额/(策略当前持仓的所有保证金总额+钱包当前余额)
     //获取当前持仓的保证金总额
     List<TradeFuturePosition> tradeFuturePositions = tradeFuturePositionMapper
         .selectList(Wrappers.<TradeFuturePosition>lambdaQuery()
-            .eq(TradeFuturePosition::getUserId, param.getUserId()));
+            .eq(TradeFuturePosition::getUserSecretId, param.getUserSecretId()));
     if (CollectionUtils.isEmpty(tradeFuturePositions)) {
       return true;
     }
@@ -125,7 +125,7 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
    */
   private List<TradeFutureOpenOrder> getLimitOrderNotDealTotal(TradeFutureUsdtVo param) {
     return tradeFutureOpenOrderMapper.selectList(Wrappers.<TradeFutureOpenOrder>lambdaQuery()
-        .eq(TradeFutureOpenOrder::getUserId, param.getUserId())
+        .eq(TradeFutureOpenOrder::getUserSecretId, param.getUserSecretId())
         .eq(TradeFutureOpenOrder::getType, "LIMIT"));
   }
 

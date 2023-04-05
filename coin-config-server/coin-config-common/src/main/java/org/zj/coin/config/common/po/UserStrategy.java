@@ -1,5 +1,7 @@
 package org.zj.coin.config.common.po;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import java.math.BigDecimal;
 import lombok.Data;
 
@@ -14,11 +16,12 @@ public class UserStrategy {
   /**
    * id
    */
+  @TableId(type = IdType.AUTO)
   private Long id;
   /**
-   * 用户id
+   * userSecretId
    */
-  private Long userId;
+  private Long userSecretId;
   /**
    * 策略编码
    */

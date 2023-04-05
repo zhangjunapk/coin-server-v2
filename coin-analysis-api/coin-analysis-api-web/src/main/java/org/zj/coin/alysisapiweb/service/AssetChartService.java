@@ -2,6 +2,15 @@ package org.zj.coin.alysisapiweb.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.binance.client.model.enums.OrderType;
+import java.math.BigDecimal;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -9,17 +18,14 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitStatisticsMapper;
 import org.zj.coin.alysisapiweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.alysisapiweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.coin.alysisapiweb.response.AssetChartResponse;
+import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitStatistics;
 import org.zj.coin.anlysisapicommon.request.StrategyAssetChartParam;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
-
-import java.math.BigDecimal;
-import java.text.ParseException;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author ZhangJun
@@ -32,7 +38,8 @@ public class AssetChartService {
   private TradeFutureOpenOrderMapper tradeFutureOpenOrderMapper;
   @Autowired
   private TradeFutureCloseOrderMapper tradeFutureCloseOrderMapper;
-
+  @Autowired
+  private AnalysisTradeFutureUsdtProfitStatisticsMapper analysisTradeFutureUsdtProfitStatisticsMapper;
 
   /**
    * 获取策略资金曲线数据
@@ -145,5 +152,28 @@ public class AssetChartService {
     for (String strategy : strategies) {
       item.put(strategy, BigDecimal.ZERO);
     }
+  }
+
+  public AssetChartResponse assetChartV2(StrategyAssetChartParam param) {
+    AssetChartResponse assetChartResponse = new AssetChartResponse();
+
+    List<AnalysisTradeFutureUsdtProfitStatistics> analysisTradeFutureUsdtProfitStatistics = analysisTradeFutureUsdtProfitStatisticsMapper
+        .selectChart(param);
+    if(CollectionUtils.isEmpty(analysisTradeFutureUsdtProfitStatistics)){
+      return assetChartResponse;
+    }
+    List<String> strategyCodes = analysisTradeFutureUsdtProfitStatistics.stream()
+        .map(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode).collect(
+            Collectors.toList());
+    assetChartResponse.setStrategies(strategyCodes);
+    List<Map<String,Object>> datas=new ArrayList<>();
+    for (AnalysisTradeFutureUsdtProfitStatistics analysisTradeFutureUsdtProfitStatistic : analysisTradeFutureUsdtProfitStatistics) {
+      Map<String,Object> item=new HashMap<>();
+      item.put("name",analysisTradeFutureUsdtProfitStatistic.getDate());
+      item.put(analysisTradeFutureUsdtProfitStatistic.getStrategyCode(),analysisTradeFutureUsdtProfitStatistic.getProfit());
+      datas.add(item);
+    }
+    assetChartResponse.setDatas(datas);
+    return assetChartResponse;
   }
 }

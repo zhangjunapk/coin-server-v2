@@ -9,6 +9,9 @@ import org.zj.coin.sdk.user.common.model.UserInfo;
 @Data
 public class StrategyAssetChartParam extends UserInfo {
 
+
+  private Long userSecretId;
+
   /**
    * yyyy-MM-dd 交易开始时间
    */

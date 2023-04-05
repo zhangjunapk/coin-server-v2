@@ -56,15 +56,15 @@ public class ConfigServer implements ConfigFeign {
   /**
    * 获取策略资金使用比例
    *
-   * @param userId
+   * @param userSecretId
    * @param strategyCode
    * @return
    */
   @Override
   @GetMapping("/user/strategyRate")
-  public UserStrategy getStrategyRate(@RequestParam("userId") Long userId,
+  public UserStrategy getStrategyRate(@RequestParam("userSecretId") Long userSecretId,
       @RequestParam("strategyCode") String strategyCode) {
-    return strategyService.getStrategyRate(userId, strategyCode);
+    return strategyService.getStrategyRate(userSecretId, strategyCode);
   }
 
   /**
@@ -83,37 +83,43 @@ public class ConfigServer implements ConfigFeign {
   /**
    * 获取用户的秘钥列表
    *
-   * @param userIds
+   * @param userSecretIds
    * @return
    */
   @Override
   @GetMapping("/user/userSecrets")
-  public List<UserSecret> getUserSecrets(@RequestParam("userIds") List<Long> userIds) {
-    return userService.getUserSecrets(userIds);
+  public List<UserSecret> getUserSecrets(@RequestParam(value = "userSecretIds",required = false) List<Long> userSecretIds) {
+    return userService.getUserSecrets(userSecretIds);
+  }
+
+  @Override
+  @GetMapping("/user/userSecretsByUserId")
+  public List<UserSecret> getUserSecretsByUser(@RequestParam("userId") Long userId) {
+    return userService.getUserSecretsByUserId(userId);
   }
 
   /**
    * 获取单个用户的秘钥信息
    *
-   * @param userId
+   * @param userSecretId
    * @return
    */
   @Override
   @GetMapping("/user/userSecret")
-  public UserSecret getUserSecret(@RequestParam("userId") Long userId) {
-    return userService.getUserSecret(userId);
+  public UserSecret getUserSecret(@RequestParam("userSecretId") Long userSecretId) {
+    return userService.getUserSecret(userSecretId);
   }
 
 
   /**
    * 获取用户启用的策略
-   * @param userId
+   * @param userSecretId
    * @return
    */
   @Override
   @GetMapping("/user/userStrategy")
-  public List<UserStrategy> getUserStrategy(@RequestParam("userId") Long userId) {
-    return userService.getUserStrategy(userId);
+  public List<UserStrategy> getUserStrategy(@RequestParam("userSecretId") Long userSecretId) {
+    return userService.getUserStrategy(userSecretId);
   }
 
   /**

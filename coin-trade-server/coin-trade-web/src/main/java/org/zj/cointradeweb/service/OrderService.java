@@ -5,6 +5,7 @@ import com.binance.client.model.market.SymbolPrice;
 import com.google.gson.Gson;
 import java.text.MessageFormat;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -78,9 +79,9 @@ public class OrderService {
             Collectors.toMap(TradeFutureOpenOrder::getCustomOrderId,
                 tradeFutureOpenOrder -> tradeFutureOpenOrder));
 
-    List<Long> userIds = tradeFutureOpenOrders.stream().map(TradeFutureOpenOrder::getUserId)
+    List<Long> userSecretIds = tradeFutureOpenOrders.stream().map(TradeFutureOpenOrder::getUserSecretId)
         .collect(Collectors.toList());
-    List<UserSecret> userSecrets = configFeign.getUserSecrets(userIds);
+    List<UserSecret> userSecrets = configFeign.getUserSecrets(userSecretIds);
 
     Map<Long, UserSecret> userSecretMap = userSecrets.stream()
         .collect(Collectors.toMap(UserSecret::getId, userSecret -> userSecret));
@@ -93,20 +94,18 @@ public class OrderService {
       }
       String openOrderId = tradeFutureCloseOrder.getParentCustomOrderId();
       TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMap.get(openOrderId);
-      Long userId = tradeFutureOpenOrder.getUserId();
+      Long userId = tradeFutureOpenOrder.getUserSecretId();
       UserSecret userSecret = userSecretMap.get(userId);
       ExchangeEnum of = ExchangeEnum.of(userSecret.getExchange());
 
-      boolean filledCloseOrder = tradeHelper
-          .isUsdtFutureFilledCloseOrder(of, tradeFutureOpenOrder, tradeFutureCloseOrder,
-              userSecret);
-      if (filledCloseOrder) {
-        dealCloseOrderParentCustomIds.add(tradeFutureCloseOrder.getParentCustomOrderId());
-        log.info("closeOrder deal id:{}",tradeFutureCloseOrder.getCustomOrderId());
-        TradeFutureUsdtCloseFilledVo tradeFutureUsdtCloseFilledVo = new TradeFutureUsdtCloseFilledVo();
-        BeanUtils.copyProperties(tradeFutureCloseOrder, tradeFutureUsdtCloseFilledVo);
-        applicationEventPublisher.publishEvent(tradeFutureUsdtCloseFilledVo);
-      }
+      tradeHelper
+          .tryHandleUsdtFutureCloseOrderFilled(of, tradeFutureOpenOrder, tradeFutureCloseOrder,
+              userSecret, tradeFutureUsdtCloseFilledVo -> {
+                dealCloseOrderParentCustomIds.add(tradeFutureCloseOrder.getParentCustomOrderId());
+                log.info("closeOrder deal id:{}", tradeFutureCloseOrder.getCustomOrderId());
+                applicationEventPublisher.publishEvent(tradeFutureUsdtCloseFilledVo);
+                return null;
+              });
     }
   }
 

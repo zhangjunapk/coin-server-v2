@@ -28,7 +28,7 @@ public class RefuseAddOpenFilterImpl implements ITradefutureOpenFilter {
   public boolean accept(TradeFutureUsdtVo tradeFutureUsdtVo) {
     List<TradeFuturePosition> tradeFuturePositions = this.positionMapper
         .selectList(Wrappers.<TradeFuturePosition>lambdaQuery()
-            .eq(TradeFuturePosition::getUserId, tradeFutureUsdtVo.getUserId())
+            .eq(TradeFuturePosition::getUserSecretId, tradeFutureUsdtVo.getUserSecretId())
             .eq(TradeFuturePosition::getStrategyCode, tradeFutureUsdtVo.getStrategyCode())
             .eq(TradeFuturePosition::getSymbol, tradeFutureUsdtVo.getSymbol())
             .eq(TradeFuturePosition::getPositionSide, tradeFutureUsdtVo.getPositionSide())

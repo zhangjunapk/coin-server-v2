@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.PostConstruct;
 
@@ -24,6 +25,7 @@ import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.cointradeweb.constant.ContractTypeEnum;
 import org.zj.cointradeweb.constant.ExchangeEnum;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFailVo;
+import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.cointradeweb.filter.FilterProxy;
 import org.zj.cointradeweb.helper.future.usdt.trade.IFutureUsdtTrade;
 import org.zj.cointradeweb.util.OrderUtil;
@@ -91,14 +93,18 @@ public class TradeHelper {
    *
    * @param exchangeEnum
    */
-  public boolean isUsdtFutureFilledCloseOrder(ExchangeEnum exchangeEnum,
+  public void tryHandleUsdtFutureCloseOrderFilled(ExchangeEnum exchangeEnum,
       TradeFutureOpenOrder tradeFutureOpenOrder,
       TradeFutureCloseOrder tradeFutureCloseOrder,
-      UserSecret userSecret) {
+      UserSecret userSecret, Function<TradeFutureUsdtCloseFilledVo,Void> successFunction) {
     log.info("交易所:{},获取平仓单是否被成交，平仓单自定义订单id:{}", exchangeEnum.getCode(),tradeFutureCloseOrder.getCustomOrderId());
 
-    return map.get(exchangeEnum)
-        .isFilledCloseOrder(tradeFutureOpenOrder, tradeFutureCloseOrder, userSecret);
+    map.get(exchangeEnum)
+        .tryHandleFilledCloseOrder(tradeFutureOpenOrder, tradeFutureCloseOrder, userSecret,
+            tradeFutureUsdtCloseFilledVo -> {
+              successFunction.apply(tradeFutureUsdtCloseFilledVo);
+              return null;
+            });
   }
 
   /**
@@ -187,7 +193,7 @@ public class TradeHelper {
       BeanUtils.copyProperties(userStrategyRateVo, tradeFutureUsdtVo);
       ExchangeEnum of = ExchangeEnum.of(userStrategyRateVo.getExchange());
       tradeFutureUsdtVo.setExchange(of);
-      tradeFutureUsdtVo.setUserId(userStrategyRateVo.getId());
+      tradeFutureUsdtVo.setUserSecretId(userStrategyRateVo.getId());
       tradeFutureUsdtVo.setCustomOrderId(orderUtil.genOrderId(ContractTypeEnum.FUTURE_U));
       return tradeFutureUsdtVo;
     }).collect(Collectors.toList());
@@ -224,7 +230,7 @@ public class TradeHelper {
       TradeFutureUsdtVo tradeFutureUsdtVo = new TradeFutureUsdtVo();
       BeanUtils.copyProperties(param, tradeFutureUsdtVo);
       BeanUtils.copyProperties(next, tradeFutureUsdtVo);
-      tradeFutureUsdtVo.setUserId(next.getId());
+      tradeFutureUsdtVo.setUserSecretId(next.getId());
       tradeFutureUsdtVo.setExchange(ExchangeEnum.of(next.getExchange()));
       if (!filterProxy.acceptUserUsdtFuture(tradeFutureUsdtVo)) {
         iterator.remove();

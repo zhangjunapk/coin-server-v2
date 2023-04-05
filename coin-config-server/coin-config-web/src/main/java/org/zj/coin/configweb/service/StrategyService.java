@@ -35,13 +35,13 @@ public class StrategyService {
   /**
    * 获取资金使用比例
    *
-   * @param userId
+   * @param userSecretId
    * @param strategyCode
    * @return
    */
-  public UserStrategy getStrategyRate(Long userId, String strategyCode) {
+  public UserStrategy getStrategyRate(Long userSecretId, String strategyCode) {
     return userStrategyRateMapper.selectOne(Wrappers.<UserStrategy>lambdaQuery()
-        .eq(UserStrategy::getUserId, userId)
+        .eq(UserStrategy::getUserSecretId, userSecretId)
         .eq(UserStrategy::getStrategyCode, strategyCode));
   }
 

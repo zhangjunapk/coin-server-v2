@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitRecordMapper">
+
+  <insert id="insertBatch">
+    insert into analysis_trade_future_usdt_profit_record (id,
+    userSecretId,
+    exchange,
+    strategyCode,
+    symbol,
+    openRecordId,
+    openOrderId,
+    closeOrderId,
+    openTime,
+    closeTime,
+    profit) values
+    <foreach collection="list" index="item" separator=",">
+      (#{item.id},
+      #{item.userSecretId},
+      #{item.exchange},
+      #{item.strategyCode},
+      #{item.symbol},
+      #{item.openRecordId},
+      #{item.openOrderId},
+      #{item.closeOrderId},
+      #{item.openTime},
+      #{item.closeTime},
+      #{item.profit})
+    </foreach>
+  </insert>
+</mapper>

@@ -35,6 +35,6 @@ public class AssetChartConroller {
   @PermissionCheck(Permission.LOGIN)
   public AssetChartResponse assetChart( StrategyAssetChartParam param)
       throws ParseException {
-    return assetChartService.assetChart(param);
+    return assetChartService.assetChartV2(param);
   }
 }

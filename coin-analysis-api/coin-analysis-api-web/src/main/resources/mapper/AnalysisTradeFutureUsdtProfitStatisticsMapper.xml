@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitStatisticsMapper">
+
+  <insert id="insertBatch">
+    insert into analysis_trade_future_usdt_profit_statistics
+    (`userSecretId`,
+    `strategyCode`,
+    `date`,
+    `profit`)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.userSecretId},
+      #{item.strategyCode},
+      #{item.date},
+      #{item.profit})
+    </foreach>
+  </insert>
+  <select id="selectChart" resultType="org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitStatistics">
+    select * from analysis_trade_future_usdt_profit_statistics
+    where user_secret_id=#{param.userSecretId}
+    <if test="param.fromDate!=null and param.fromDate!=''">
+      and tfco.deal_time <![CDATA[>=]]> concat(#{param.fromDate},' 00:00:00')
+    </if>
+    <if test="param.toDate!=null and param.toDate!=''">
+      and tfco.deal_time <![CDATA[<=]]> concat(#{param.toDate},' 23:59:59')
+    </if>
+  </select>
+</mapper>

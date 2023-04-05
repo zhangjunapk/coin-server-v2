@@ -8,7 +8,7 @@ import org.zj.coin.sdk.user.common.model.UserInfo;
  */
 @Data
 public class PositionListRequest extends UserInfo {
-
+  private Long userSecretId;
   /**
    * 交易策略编码
    */

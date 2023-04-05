@@ -21,9 +21,9 @@ public class TradeFutureOpenOrder {
   @TableId(type = IdType.AUTO)
   private Long id;
   /**
-   * 用户id
+   * userSecretId
    */
-  private Long userId;
+  private Long userSecretId;
   /**
    * 策略编码
    */
@@ -44,10 +44,6 @@ public class TradeFutureOpenOrder {
    * 多空方向
    */
   private String positionSide;
-  /**
-   * 交易所
-   */
-  private String exchange;
   /**
    * 订单类型 止盈单，止损单，市价单，限价单
    */

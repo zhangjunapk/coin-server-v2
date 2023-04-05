@@ -2,14 +2,14 @@ package org.zj.cointradeweb.service;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.binance.client.model.enums.OrderType;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
-
-import com.binance.client.model.enums.OrderType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +17,13 @@ import org.springframework.stereotype.Service;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.request.UpdateAssetRateParam;
+import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.trade.common.po.TradeFuturePosition;
-import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 import org.zj.cointradeweb.constant.ExchangeEnum;
 import org.zj.cointradeweb.constant.RedisKeyConstant;
 import org.zj.cointradeweb.dao.TradeFutureCloseOrderMapper;
@@ -224,7 +225,6 @@ public class TradeService {
     String type = param.getType();
     TradeFutureOpenOrder tradeFutureOpenOrder = new TradeFutureOpenOrder();
     BeanUtils.copyProperties(param, tradeFutureOpenOrder);
-    tradeFutureOpenOrder.setExchange(param.getExchange().name());
     if (Objects.equals("MARKET", type)) {
       //已成交
       tradeFutureOpenOrder.setState(TradeOrderStateEnum.Filled.getCode());
@@ -253,14 +253,14 @@ public class TradeService {
     //开仓单成交后，更新持仓信息
     TradeFuturePosition tradeFuturePosition = tradeFuturePositionMapper
         .selectOne(Wrappers.<TradeFuturePosition>lambdaQuery()
-            .eq(TradeFuturePosition::getUserId, param.getUserId())
+            .eq(TradeFuturePosition::getUserSecretId, param.getUserSecretId())
             .eq(TradeFuturePosition::getStrategyCode, param.getStrategyCode())
             .eq(TradeFuturePosition::getPositionSide, param.getPositionSide())
             .eq(TradeFuturePosition::getSymbol, param.getSymbol()));
 
     if (Objects.isNull(tradeFuturePosition)) {
       TradeFuturePosition tradeFuturePositionInsert = new TradeFuturePosition();
-      tradeFuturePositionInsert.setUserId(param.getUserId());
+      tradeFuturePositionInsert.setUserSecretId(param.getUserSecretId());
       tradeFuturePositionInsert.setStrategyCode(param.getStrategyCode());
       tradeFuturePositionInsert.setPositionSide(param.getPositionSide());
       tradeFuturePositionInsert.setSymbol(param.getSymbol());
@@ -284,6 +284,28 @@ public class TradeService {
     handleFutureCloseOrderFilledOrderPosition(param);
     //handle rate
     handleFutureCloseOrderFilledAssetRate(param);
+    //put it in redis
+    handleFutureCloseOrderFilledRedis(param);
+  }
+
+  /**
+   * put in redis
+   * @param param
+   */
+
+  private void handleFutureCloseOrderFilledRedis(TradeFutureUsdtCloseFilledVo param) {
+    String parentCustomOrderId = param.getParentCustomOrderId();
+    TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMapper.selectOne(
+        Wrappers.<TradeFutureOpenOrder>lambdaQuery()
+            .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
+    List<TradeFutureCloseOrder> tradeFutureCloseOrders = tradeFutureCloseOrderMapper.selectList(
+        Wrappers.<TradeFutureCloseOrder>lambdaQuery()
+            .eq(TradeFutureCloseOrder::getParentCustomOrderId, parentCustomOrderId));
+    TradeFutureUsdtListResponse tradeFutureUsdtListResponse = new TradeFutureUsdtListResponse();
+    tradeFutureUsdtListResponse.setTradeFutureOpenOrder(tradeFutureOpenOrder);
+    tradeFutureUsdtListResponse.setTradeFutureCloseOrderList(tradeFutureCloseOrders);
+    log.info("close order filled ,put it into redis:{}",JSON.toJSONString(tradeFutureUsdtListResponse));
+    redisUtil.listOpsPush(org.zj.coin.anlysisapicommon.constant.RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED,tradeFutureUsdtListResponse);
   }
 
   /**
@@ -298,7 +320,7 @@ public class TradeService {
                     .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
     TradeFuturePosition tradeFuturePosition = tradeFuturePositionMapper
             .selectOne(Wrappers.<TradeFuturePosition>lambdaQuery()
-                    .eq(TradeFuturePosition::getUserId, tradeFutureOpenOrder.getUserId())
+                    .eq(TradeFuturePosition::getUserSecretId, tradeFutureOpenOrder.getUserSecretId())
                     .eq(TradeFuturePosition::getStrategyCode, tradeFutureOpenOrder.getStrategyCode())
                     .eq(TradeFuturePosition::getSymbol, tradeFutureOpenOrder.getSymbol())
                     .eq(TradeFuturePosition::getPositionSide, tradeFutureOpenOrder.getPositionSide()));
@@ -323,7 +345,7 @@ public class TradeService {
       tradeFutureCloseOrderMapper.updateById(tradeFutureCloseOrder);
     }
     //获取用户秘钥信息
-    UserSecret userSecret = configFeign.getUserSecret(tradeFutureOpenOrder.getUserId());
+    UserSecret userSecret = configFeign.getUserSecret(tradeFutureOpenOrder.getUserSecretId());
     Integer exchange = userSecret.getExchange();
     ExchangeEnum of = ExchangeEnum.of(exchange);
     //获取这个开仓单的另一个订单，然后取消
@@ -373,7 +395,7 @@ public class TradeService {
       incrAssetRate=-0.05D;
     }
     UpdateAssetRateParam updateAssetRateParam = new UpdateAssetRateParam();
-    updateAssetRateParam.setUserId(tradeFutureOpenOrder.getUserId());
+    updateAssetRateParam.setUserSecretId(tradeFutureOpenOrder.getUserSecretId());
     updateAssetRateParam.setStrategyCode(tradeFutureOpenOrder.getStrategyCode());
     updateAssetRateParam.setRateIncr(incrAssetRate);
     log.info("close order deal ,customOrderId:{},type:{}",param.getCustomOrderId(),param.getType());
