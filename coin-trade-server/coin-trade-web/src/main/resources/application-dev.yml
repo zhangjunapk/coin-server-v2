@@ -1,7 +1,3 @@
-server:
-  port: 9092
-  servlet:
-    context-path: /trade
 spring:
   application:
     name: coin-trade-server

@@ -2,6 +2,7 @@ package org.zj.coin.alysisapiweb.helper.future.usdt.profit;
 
 import com.binance.client.RequestOptions;
 import com.binance.client.SyncRequestClient;
+import com.binance.client.constant.BinanceApiConstants;
 import com.binance.client.model.trade.MyTrade;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -35,7 +36,16 @@ public class BinanceUsdtProfitHandler implements IUsdtProfitHandler {
       return new ArrayList<>();
     }
     List<AnalysisTradeFutureUsdtProfitRecord> result = new ArrayList<>();
-    RequestOptions options = new RequestOptions();
+
+    RequestOptions options;
+    if(userSecret.getId()<=0){
+      //test network
+      options = new RequestOptions(
+          BinanceApiConstants.FUTURE_USDT_API_BASE_MOCK_URL);
+    }else{
+      options=new RequestOptions();
+    }
+
     SyncRequestClient syncRequestClient = SyncRequestClient
         .create(userSecret.getAk(), userSecret.getSk(),
             options);

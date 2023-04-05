@@ -39,5 +39,5 @@ public class UserSecret {
    *
    * @see UserSecretStateEnum
    */
-  private Short state;
+  private Integer state;
 }

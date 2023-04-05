@@ -21,7 +21,6 @@
     <module>coin-sdk-result-restful</module>
     <module>coin-sdk-result-common</module>
     <module>coin-analysis-api</module>
-    <module>coin-trade-mock</module>
     <module>coin-sdk-redis</module>
   </modules>
 

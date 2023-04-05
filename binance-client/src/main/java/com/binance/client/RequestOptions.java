@@ -14,6 +14,10 @@ public class RequestOptions {
     public RequestOptions() {
     }
 
+    public RequestOptions(String url){
+        this.url=url;
+    }
+
     public RequestOptions(RequestOptions option) {
         this.url = option.url;
     }
