@@ -18,7 +18,7 @@ import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.cointradeweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.cointradeweb.dao.TradeFuturePositionMapper;
 import org.zj.cointradeweb.helper.WalletHelper;
-import org.zj.cointradeweb.util.OrderUtil;
+import org.zj.cointradeweb.component.OrderComponent;
 import org.zj.cointradeweb.vo.TradeFutureUsdtVo;
 
 /**
@@ -39,7 +39,7 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
   @Autowired
   private WalletHelper walletHelper;
   @Autowired
-  private OrderUtil orderUtil;
+  private OrderComponent orderComponent;
 
   /**
    * 仅仅使用usdt，因为是从usdt合约钱包获取的钱包余额
@@ -50,7 +50,7 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
   @Override
   public boolean acceptUsdtFuture(TradeFutureUsdtVo param) {
     log.info("执行用户资金使用比例校验");
-    if (orderUtil.isUsdtFutureClose(param)) {
+    if (orderComponent.isUsdtFutureClose(param)) {
       log.info("资金校验，仅仅校验开仓单，清仓单放行");
       return true;
     }

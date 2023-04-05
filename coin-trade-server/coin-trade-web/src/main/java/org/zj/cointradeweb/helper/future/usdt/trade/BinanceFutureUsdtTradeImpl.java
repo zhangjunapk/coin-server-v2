@@ -31,7 +31,7 @@ import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseSuccessVo;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.cointradeweb.helper.LeverageHelper;
 import org.zj.cointradeweb.helper.SymbolHelper;
-import org.zj.cointradeweb.util.OrderUtil;
+import org.zj.cointradeweb.component.OrderComponent;
 import org.zj.cointradeweb.vo.TradeFutureUsdtVo;
 
 /**
@@ -44,7 +44,7 @@ import org.zj.cointradeweb.vo.TradeFutureUsdtVo;
 public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
 
   @Autowired
-  private OrderUtil orderUtil;
+  private OrderComponent orderComponent;
   @Autowired
   private LeverageHelper leverageHelper;
   @Autowired
@@ -82,7 +82,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
         Long orderId = order.getOrderId();
         String clientOrderId = order.getClientOrderId();
         //如果是开仓单成交
-        if (orderUtil.isUsdtFutureOpen(tradeFutureUsdtVo)) {
+        if (orderComponent.isUsdtFutureOpen(tradeFutureUsdtVo)) {
           TradeFutureUsdtOpenSuccessVo tradeFutureUsdtOpenSuccessVo = new TradeFutureUsdtOpenSuccessVo();
           BeanUtils.copyProperties(tradeFutureUsdtVo, tradeFutureUsdtOpenSuccessVo);
           tradeFutureUsdtOpenSuccessVo.setExchange(ExchangeEnum.Binance);
@@ -92,7 +92,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
           tradeFutureUsdtOpenSuccessVo.setCustomOrderId(clientOrderId);
           log.info("交易成功，发送本地异步消息:{}", JSON.toJSONString(tradeFutureUsdtOpenSuccessVo));
           applicationEventPublisher.publishEvent(tradeFutureUsdtOpenSuccessVo);
-        } else if (orderUtil.isUsdtFutureClose(tradeFutureUsdtVo)) {
+        } else if (orderComponent.isUsdtFutureClose(tradeFutureUsdtVo)) {
           //平仓单成交后，要发送消息，通知写到表里面
           TradeFutureUsdtCloseSuccessVo tradeFutureUsdtCloseSuccessVo = new TradeFutureUsdtCloseSuccessVo();
           BeanUtils.copyProperties(tradeFutureUsdtVo, tradeFutureUsdtCloseSuccessVo);

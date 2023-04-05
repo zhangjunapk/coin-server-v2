@@ -5,10 +5,8 @@ import com.binance.client.model.market.SymbolPrice;
 import com.google.gson.Gson;
 import java.text.MessageFormat;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.HashOperations;
@@ -16,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
@@ -24,11 +23,9 @@ import org.zj.cointradeweb.constant.RedisKeyConstant;
 import org.zj.cointradeweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.cointradeweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFailVo;
-import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.cointradeweb.helper.SymbolHelper;
 import org.zj.cointradeweb.helper.TradeHelper;
-import org.zj.cointradeweb.util.OrderUtil;
-import org.zj.cointradeweb.util.RedisUtil;
+import org.zj.cointradeweb.component.OrderComponent;
 
 /**
  * @author ZhangJun
@@ -48,11 +45,11 @@ public class OrderService {
   @Autowired
   private ApplicationEventPublisher applicationEventPublisher;
   @Autowired
-  private RedisUtil redisUtil;
+  private RedisComponent<String> redisComponent;
   @Autowired
   private SymbolHelper symbolHelper;
   @Autowired
-  private OrderUtil orderUtil;
+  private OrderComponent orderComponent;
 
   /**
    * 检测usdt平仓单是否交易成功 交易成功修改状态，更新持仓信息(清掉)
@@ -113,7 +110,7 @@ public class OrderService {
    * 获取redis队列中失败的平仓订单
    */
   public void checkUsdtFutureCloseFailOrder() {
-    HashOperations<String, String, String> hashOperations = redisUtil
+    HashOperations<String, String, String> hashOperations = redisComponent
         .opsForHash();
     ExchangeEnum[] values = ExchangeEnum.values();
     for (ExchangeEnum exchangeEnum : values) {
@@ -177,11 +174,11 @@ public class OrderService {
     }
     String symbol = tradeFutureUsdtCloseFailVo.getSymbol();
     SymbolPrice symbolPrice = symbolPriceMap.get(symbol);
-    boolean usdtFutureCloseLong = orderUtil.isUsdtFutureCloseLong(tradeFutureUsdtCloseFailVo);
+    boolean usdtFutureCloseLong = orderComponent.isUsdtFutureCloseLong(tradeFutureUsdtCloseFailVo);
     boolean needClean;
     if (usdtFutureCloseLong) {
       //平多单
-      if (orderUtil.isProfitCloseOrder(tradeFutureUsdtCloseFailVo)) {
+      if (orderComponent.isProfitCloseOrder(tradeFutureUsdtCloseFailVo)) {
         //平多止盈，当前价格>=自己指定的价格就平仓
         log.info("判断是否平多止盈，交易对:{},当前最新价格:{}>=参数需要价格:{}，才需要平仓",
             tradeFutureUsdtCloseFailVo.getSymbol(),
@@ -197,7 +194,7 @@ public class OrderService {
       }
     } else {
       //平空单
-      if (orderUtil.isProfitCloseOrder(tradeFutureUsdtCloseFailVo)) {
+      if (orderComponent.isProfitCloseOrder(tradeFutureUsdtCloseFailVo)) {
         log.info("判断平空止盈，交易对:{},当前最新价格:{}<=参数需要价格:{}，才需要平仓", tradeFutureUsdtCloseFailVo.getSymbol(),
             symbolPrice.getPrice(), tradeFutureUsdtCloseFailVo.getPrice());
         //平空止盈,当前价格<=自己指定的就平仓

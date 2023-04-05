@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.zj.coin.alysisapiweb.component.RedisComponent;
 import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitRecordMapper;
 import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitStatisticsMapper;
 import org.zj.coin.alysisapiweb.helper.ProfitHandler;
@@ -23,6 +22,7 @@ import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitStatistics;
 import org.zj.coin.config.common.constant.ExchangeEnum;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
@@ -38,7 +38,7 @@ public class TradeAnalysisTaskService {
   @Autowired
   private ProfitHandler profitHandler;
   @Autowired
-  private RedisComponent redisComponent;
+  private RedisComponent<TradeFutureUsdtListResponse> redisComponent;
 
   public void handleTradeFutureUsdtAnalysis() {
 

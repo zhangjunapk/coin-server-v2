@@ -3,6 +3,7 @@ package org.zj.cointradeweb.service;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.binance.client.model.enums.OrderType;
+import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.MessageFormat;
@@ -18,6 +19,7 @@ import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
@@ -36,8 +38,7 @@ import org.zj.cointradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.cointradeweb.helper.LeverageHelper;
 import org.zj.cointradeweb.helper.SymbolHelper;
 import org.zj.cointradeweb.helper.TradeHelper;
-import org.zj.cointradeweb.util.OrderUtil;
-import org.zj.cointradeweb.util.RedisUtil;
+import org.zj.cointradeweb.component.OrderComponent;
 
 /**
  * 交易服务
@@ -49,7 +50,7 @@ import org.zj.cointradeweb.util.RedisUtil;
 public class TradeService {
 
   @Autowired
-  private OrderUtil orderUtil;
+  private OrderComponent orderComponent;
   @Autowired
   private TradeHelper tradeHelper;
   @Autowired
@@ -65,7 +66,7 @@ public class TradeService {
   @Autowired
   private ConfigFeign configFeign;
   @Autowired
-  private RedisUtil redisUtil;
+  private RedisComponent redisComponent;
 
   /**
    * usdt合约下单成功后，提交止盈单
@@ -93,7 +94,7 @@ public class TradeService {
     BigDecimal afterCost = null;
     TradeFutureOpenMq tradeFutureOpenMq = new TradeFutureOpenMq();
     BeanUtils.copyProperties(tradeFutureUsdtOpenSuccessVo, tradeFutureOpenMq);
-    if (orderUtil.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
+    if (orderComponent.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
       //开的多单
       //多单止盈，价格上调
       afterPrice = originPrice.multiply(BigDecimal.ONE.add(profitRate));
@@ -101,7 +102,7 @@ public class TradeService {
       afterPositionSide = "LONG";
       afterCost = originCost.multiply(BigDecimal.ONE.add(profitRate));
       log.info("多单，止盈的价格上调,从{}上调至:{}", originPrice, afterPrice);
-    } else if (orderUtil.isUsdtFutureShort(tradeFutureUsdtOpenSuccessVo)) {
+    } else if (orderComponent.isUsdtFutureShort(tradeFutureUsdtOpenSuccessVo)) {
       //开的空单
       afterPrice = originPrice.multiply(BigDecimal.ONE.subtract(profitRate));
       afterSide = "BUY";
@@ -150,7 +151,7 @@ public class TradeService {
     BigDecimal afterCost = null;
     TradeFutureOpenMq tradeFutureOpenMq = new TradeFutureOpenMq();
     BeanUtils.copyProperties(tradeFutureUsdtOpenSuccessVo, tradeFutureOpenMq);
-    if (orderUtil.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
+    if (orderComponent.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
       //开的多单
       //多单止盈，价格上调
       afterPrice = originPrice.multiply(BigDecimal.ONE.subtract(stopRate));
@@ -158,7 +159,7 @@ public class TradeService {
       afterPositionSide = "LONG";
       afterCost = originCost.multiply(BigDecimal.ONE.subtract(stopRate));
       log.info("多单，止盈的价格上调,从{}上调至:{}", originPrice, afterPrice);
-    } else if (orderUtil.isUsdtFutureShort(tradeFutureUsdtOpenSuccessVo)) {
+    } else if (orderComponent.isUsdtFutureShort(tradeFutureUsdtOpenSuccessVo)) {
       //开的空单
       afterPrice = originPrice.multiply(BigDecimal.ONE.add(stopRate));
       afterSide = "BUY";
@@ -305,7 +306,7 @@ public class TradeService {
     tradeFutureUsdtListResponse.setTradeFutureOpenOrder(tradeFutureOpenOrder);
     tradeFutureUsdtListResponse.setTradeFutureCloseOrderList(tradeFutureCloseOrders);
     log.info("close order filled ,put it into redis:{}",JSON.toJSONString(tradeFutureUsdtListResponse));
-    redisUtil.listOpsPush(org.zj.coin.anlysisapicommon.constant.RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED,tradeFutureUsdtListResponse);
+    redisComponent.listOpsPush(org.zj.coin.anlysisapicommon.constant.RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED,tradeFutureUsdtListResponse);
   }
 
   /**
@@ -413,6 +414,6 @@ public class TradeService {
     log.info("写入至redis平仓订单失败队列:{}", JSON.toJSONString(param));
     String redisKey = MessageFormat
         .format(RedisKeyConstant.FATURE_USDT_FAIL_KEY, param.getExchange().name());
-    redisUtil.hashOpsPut(redisKey, param.getCustomOrderId(), param);
+    redisComponent.hashOpsPut(redisKey, param.getCustomOrderId(), new Gson().toJson(param));
   }
 }

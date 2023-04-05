@@ -8,7 +8,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.PostConstruct;
 
-import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,7 @@ import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFailVo;
 import org.zj.cointradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.cointradeweb.filter.FilterProxy;
 import org.zj.cointradeweb.helper.future.usdt.trade.IFutureUsdtTrade;
-import org.zj.cointradeweb.util.OrderUtil;
+import org.zj.cointradeweb.component.OrderComponent;
 import org.zj.cointradeweb.vo.TradeFutureUsdtVo;
 
 /**
@@ -45,7 +44,7 @@ public class TradeHelper {
   @Autowired
   private FilterProxy filterProxy;
   @Autowired
-  private OrderUtil orderUtil;
+  private OrderComponent orderComponent;
 
   @Autowired
   private List<IFutureUsdtTrade> usdtFutureTrades;
@@ -75,7 +74,7 @@ public class TradeHelper {
       log.info("下单结果:{}", b);
       if (!b) {
         //如果是平仓单没有交易成功
-        if (orderUtil.isUsdtFutureClose(tradeFutureUsdtVo)) {
+        if (orderComponent.isUsdtFutureClose(tradeFutureUsdtVo)) {
           //发送mq，通知那边把这个平仓单塞到redis队列里面，不断检测平仓单是否达到条件，然后执行
           TradeFutureUsdtCloseFailVo tradeFutureUsdtCloseFailVo = new TradeFutureUsdtCloseFailVo();
           BeanUtils.copyProperties(tradeFutureUsdtVo, tradeFutureUsdtCloseFailVo);
@@ -124,6 +123,8 @@ public class TradeHelper {
     }
     //通过校验，去除不能进行交易的用户
     handleUsdtFutureRemoveUser(param, userStrategyRateList);
+    //add mock account
+
     //转换为交易数据，进行交易
     List<TradeFutureUsdtVo> convert = convert(userStrategyRateList, param);
     //处理开仓过滤器
@@ -142,7 +143,7 @@ public class TradeHelper {
     while(iterator.hasNext()) {
       TradeFutureUsdtVo next = (TradeFutureUsdtVo)iterator.next();
       boolean b = this.filterProxy.acceptUserUsdtFutureOpenFilter(next);
-      if (this.orderUtil.isUsdtFutureOpen(next) && !b) {
+      if (this.orderComponent.isUsdtFutureOpen(next) && !b) {
         iterator.remove();
       }
     }
@@ -194,7 +195,7 @@ public class TradeHelper {
       ExchangeEnum of = ExchangeEnum.of(userStrategyRateVo.getExchange());
       tradeFutureUsdtVo.setExchange(of);
       tradeFutureUsdtVo.setUserSecretId(userStrategyRateVo.getId());
-      tradeFutureUsdtVo.setCustomOrderId(orderUtil.genOrderId(ContractTypeEnum.FUTURE_U));
+      tradeFutureUsdtVo.setCustomOrderId(orderComponent.genOrderId(ContractTypeEnum.FUTURE_U));
       return tradeFutureUsdtVo;
     }).collect(Collectors.toList());
   }
