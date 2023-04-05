@@ -127,13 +127,11 @@ public class TradeHelper {
       log.info("没找到启用这个策略的用户信息");
       return;
     }
+
+    //add mock account
+    addMockUsdtFutureAccount(userStrategyRateList);
     //通过校验，去除不能进行交易的用户
     handleUsdtFutureRemoveUser(param, userStrategyRateList);
-    //open order need mock trade
-    if(orderComponent.isUsdtFutureOpen(param)) {
-      //add mock account
-      addMockUsdtFutureAccount(userStrategyRateList);
-    }
     //转换为交易数据，进行交易
     List<TradeFutureUsdtVo> convert = convert(userStrategyRateList, param);
     //处理开仓过滤器

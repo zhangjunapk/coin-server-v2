@@ -54,6 +54,10 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
       log.info("资金校验，仅仅校验开仓单，清仓单放行");
       return true;
     }
+    if(param.getUserSecretId()<=0){
+      log.info("openOrder mock pass");
+      return true;
+    }
     //获取这个用户当前使用的资金比例
     UserStrategy strategyRate = configFeign
         .getStrategyRate(param.getUserSecretId(), param.getStrategyCode());
