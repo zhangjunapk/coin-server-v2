@@ -234,6 +234,7 @@ public class TradeService {
       tradeFutureOpenOrder.setState(TradeOrderStateEnum.WAIT.getCode());
     }
     UserSecret userSecret = new UserSecret();
+    userSecret.setId(param.getUserSecretId());
     userSecret.setAk(param.getAk());
     userSecret.setSk(param.getSk());
     userSecret.setExchange(param.getExchange().getCode());

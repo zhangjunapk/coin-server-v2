@@ -129,8 +129,11 @@ public class TradeHelper {
     }
     //通过校验，去除不能进行交易的用户
     handleUsdtFutureRemoveUser(param, userStrategyRateList);
-    //add mock account
-    addMockUsdtFutureAccount(userStrategyRateList);
+    //open order need mock trade
+    if(orderComponent.isUsdtFutureOpen(param)) {
+      //add mock account
+      addMockUsdtFutureAccount(userStrategyRateList);
+    }
     //转换为交易数据，进行交易
     List<TradeFutureUsdtVo> convert = convert(userStrategyRateList, param);
     //处理开仓过滤器
@@ -241,7 +244,7 @@ public class TradeHelper {
   }
 
   /**
-   * 过滤用户资金使用
+   * remove cant contract user
    *
    * @param userStrategyRateVos
    * @return
