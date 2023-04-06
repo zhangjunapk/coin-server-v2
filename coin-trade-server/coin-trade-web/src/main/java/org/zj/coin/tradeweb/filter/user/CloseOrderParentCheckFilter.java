@@ -34,10 +34,10 @@ public class CloseOrderParentCheckFilter implements IUserCheckFilter {
       log.info("user:{},parentOrderId:{}, has parentOpenOrder:{}", param.getUserSecretId(),
           param.getParentCustomOrderId(), Objects.nonNull(aLong) && aLong > 0);
       return Objects.nonNull(aLong) && aLong > 0;
-    } else {
-      log.info("user:{},parentOrderId:{}, cant contract closeOrder", param.getUserSecretId(),
-          param.getParentCustomOrderId());
-      return false;
     }
+    //开仓单，直接允许，放行
+    log.info("user:{},parentOrderId:{}, pass open order", param.getUserSecretId(),
+        param.getParentCustomOrderId());
+    return true;
   }
 }
