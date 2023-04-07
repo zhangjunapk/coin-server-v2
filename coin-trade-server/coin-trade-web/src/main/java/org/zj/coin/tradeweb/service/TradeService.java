@@ -21,11 +21,12 @@ import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
-import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.trade.common.po.TradeFuturePosition;
 import org.zj.coin.tradeweb.component.OrderComponent;
+import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.tradeweb.constant.RedisKeyConstant;
 import org.zj.coin.tradeweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFuturePositionMapper;
@@ -36,9 +37,8 @@ import org.zj.coin.tradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.coin.tradeweb.helper.LeverageHelper;
 import org.zj.coin.tradeweb.helper.SymbolHelper;
 import org.zj.coin.tradeweb.helper.TradeHelper;
+import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
-import org.zj.coin.tradeweb.constant.RedisKeyConstant;
 
 /**
  * 交易服务
@@ -92,8 +92,6 @@ public class TradeService {
     String afterSide = null;
     String afterPositionSide = null;
     BigDecimal afterCost = null;
-    TradeFutureOpenMq tradeFutureOpenMq = new TradeFutureOpenMq();
-    BeanUtils.copyProperties(tradeFutureUsdtOpenSuccessVo, tradeFutureOpenMq);
     if (orderComponent.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
       //开的多单
       //多单止盈，价格上调
@@ -110,19 +108,22 @@ public class TradeService {
       afterCost = originCost.multiply(BigDecimal.ONE.subtract(profitRate));
       log.info("空单，止盈的价格下调,从{}下调至:{}", originPrice, afterPrice);
     }
-    Symbol symbol = symbolHelper.getSymbol(tradeFutureOpenMq.getSymbol());
+    Symbol symbol = symbolHelper.getSymbol(tradeFutureUsdtOpenSuccessVo.getSymbol());
     //价格精度调整
     afterPrice = afterPrice.setScale(symbol.getPricePrecision(), RoundingMode.DOWN);
 
+    Gson gson = new Gson();
+    TradeFutureUsdtVo tradeFutureUsdtVo = gson.fromJson(gson.toJson(tradeFutureUsdtOpenSuccessVo), TradeFutureUsdtVo.class);
     //止盈单
-    tradeFutureOpenMq.setType("TAKE_PROFIT_MARKET");
-    tradeFutureOpenMq.setPrice(afterPrice);
-    tradeFutureOpenMq.setSide(afterSide);
-    tradeFutureOpenMq.setPositionSide(afterPositionSide);
-    tradeFutureOpenMq.setCost(afterCost);
+    tradeFutureUsdtVo.setType("TAKE_PROFIT_MARKET");
+    tradeFutureUsdtVo.setPrice(afterPrice);
+    tradeFutureUsdtVo.setSide(afterSide);
+    tradeFutureUsdtVo.setPositionSide(afterPositionSide);
+    tradeFutureUsdtVo.setCost(afterCost);
     //设置这个止盈单的父id为开仓单的自定义订单id
-    tradeFutureOpenMq.setParentCustomOrderId(tradeFutureUsdtOpenSuccessVo.getCustomOrderId());
-    tradeHelper.tradeUsdtFuture(tradeFutureOpenMq);
+    tradeFutureUsdtVo.setParentCustomOrderId(tradeFutureUsdtOpenSuccessVo.getCustomOrderId());
+
+    tradeHelper.tradeUsdtFutureChild(tradeFutureUsdtVo);
   }
 
   /**
@@ -149,8 +150,6 @@ public class TradeService {
     String afterSide = null;
     String afterPositionSide = null;
     BigDecimal afterCost = null;
-    TradeFutureOpenMq tradeFutureOpenMq = new TradeFutureOpenMq();
-    BeanUtils.copyProperties(tradeFutureUsdtOpenSuccessVo, tradeFutureOpenMq);
     if (orderComponent.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
       //开的多单
       //多单止盈，价格上调
@@ -168,19 +167,23 @@ public class TradeService {
       log.info("空单，止盈的价格下调,从{}下调至:{}", originPrice, afterPrice);
     }
 
-    Symbol symbol = symbolHelper.getSymbol(tradeFutureOpenMq.getSymbol());
+    Symbol symbol = symbolHelper.getSymbol(tradeFutureUsdtOpenSuccessVo.getSymbol());
     //价格精度调整
     afterPrice = afterPrice.setScale(symbol.getPricePrecision(), RoundingMode.DOWN);
 
+    Gson gson = new Gson();
+    TradeFutureUsdtVo tradeFutureUsdtVo = gson.fromJson(gson.toJson(tradeFutureUsdtOpenSuccessVo), TradeFutureUsdtVo.class);
+
     //止损单
-    tradeFutureOpenMq.setType("STOP_MARKET");
-    tradeFutureOpenMq.setPrice(afterPrice);
-    tradeFutureOpenMq.setSide(afterSide);
-    tradeFutureOpenMq.setPositionSide(afterPositionSide);
-    tradeFutureOpenMq.setCost(afterCost);
+    tradeFutureUsdtVo.setType("STOP_MARKET");
+    tradeFutureUsdtVo.setPrice(afterPrice);
+    tradeFutureUsdtVo.setSide(afterSide);
+    tradeFutureUsdtVo.setPositionSide(afterPositionSide);
+    tradeFutureUsdtVo.setCost(afterCost);
     //设置他爹为开仓单的自定义订单id
-    tradeFutureOpenMq.setParentCustomOrderId(tradeFutureUsdtOpenSuccessVo.getCustomOrderId());
-    tradeHelper.tradeUsdtFuture(tradeFutureOpenMq);
+    tradeFutureUsdtVo.setParentCustomOrderId(tradeFutureUsdtOpenSuccessVo.getCustomOrderId());
+
+    tradeHelper.tradeUsdtFutureChild(tradeFutureUsdtVo);
   }
 
   /**

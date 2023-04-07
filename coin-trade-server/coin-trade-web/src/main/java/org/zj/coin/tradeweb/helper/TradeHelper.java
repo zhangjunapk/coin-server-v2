@@ -1,5 +1,6 @@
 package org.zj.coin.tradeweb.helper;
 
+import com.alibaba.fastjson.JSON;
 import java.math.BigDecimal;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -112,7 +113,7 @@ public class TradeHelper {
             });
   }
 
-  /**
+  /** open order
    * usdt合约交易
    */
   public void tradeUsdtFuture(TradeFutureOpenMq param) {
@@ -125,7 +126,6 @@ public class TradeHelper {
         .getUserStrategyRateList(param.getStrategyCode());
     if (CollectionUtils.isEmpty(userStrategyRateList)) {
       log.info("没找到启用这个策略的用户信息");
-      return;
     }
 
     //add mock account
@@ -139,6 +139,18 @@ public class TradeHelper {
     //进行交易
     handleTrade(convert);
   }
+
+  /**
+   * child order
+   * @param tradeFutureUsdtVo
+   */
+  public void tradeUsdtFutureChild(TradeFutureUsdtVo tradeFutureUsdtVo){
+    ExchangeEnum exchange = tradeFutureUsdtVo.getExchange();
+    tradeFutureUsdtVo.setCustomOrderId(orderComponent.genOrderId(ContractTypeEnum.FUTURE_U));
+    log.info("trade child order :{}", JSON.toJSONString(tradeFutureUsdtVo));
+    trade(exchange, tradeFutureUsdtVo);
+  }
+
 
   /**
    * add mock usdt future account
