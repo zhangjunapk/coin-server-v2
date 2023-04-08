@@ -137,15 +137,13 @@ public class TradeAnalysisTaskService {
         .stream().collect(Collectors
             .toMap(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode, item -> item));
 
-    List<AnalysisTradeFutureUsdtProfitStatistics> batchInsert = new ArrayList<>();
     Map<String,AnalysisTradeFutureUsdtProfitStatistics> strategyCodeProfitMap=new HashMap<>();
     for (AnalysisTradeFutureUsdtProfitRecord analysisTradeFutureUsdtProfitRecord :
         analysisTradeFutureUsdtProfitRecords) {
-      String symbol = analysisTradeFutureUsdtProfitRecord.getSymbol();
       String strategyCode = analysisTradeFutureUsdtProfitRecord.getStrategyCode();
       BigDecimal profit = analysisTradeFutureUsdtProfitRecord.getProfit();
       AnalysisTradeFutureUsdtProfitStatistics currentAnalysisTradeFutureUsdtProfitStatistics =
-          profitStatisticsMap.get(symbol);
+          profitStatisticsMap.get(strategyCode);
       if (Objects.isNull(currentAnalysisTradeFutureUsdtProfitStatistics)) {
         AnalysisTradeFutureUsdtProfitStatistics analysisTradeFutureUsdtProfitStatistics1 = strategyCodeProfitMap.get(strategyCode);
         if(Objects.isNull(analysisTradeFutureUsdtProfitStatistics1)){
@@ -159,7 +157,6 @@ public class TradeAnalysisTaskService {
           //update
           analysisTradeFutureUsdtProfitStatistics1.setProfit(profit.add(analysisTradeFutureUsdtProfitStatistics1.getProfit()));
         }
-        batchInsert.addAll(strategyCodeProfitMap.values());
       } else {
         currentAnalysisTradeFutureUsdtProfitStatistics
             .setProfit(profit.add(analysisTradeFutureUsdtProfitRecord.getProfit()));
@@ -167,6 +164,8 @@ public class TradeAnalysisTaskService {
             .updateById(currentAnalysisTradeFutureUsdtProfitStatistics);
       }
     }
+    List<AnalysisTradeFutureUsdtProfitStatistics> batchInsert = new ArrayList<>(
+        strategyCodeProfitMap.values());
 
     if (!CollectionUtils.isEmpty(analysisTradeFutureUsdtProfitRecords)) {
       analysisTradeFutureUsdtProfitRecordMapper.insertBatch(analysisTradeFutureUsdtProfitRecords);
