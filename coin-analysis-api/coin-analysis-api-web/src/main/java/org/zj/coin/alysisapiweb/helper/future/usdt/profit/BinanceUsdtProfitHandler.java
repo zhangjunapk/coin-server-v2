@@ -59,8 +59,16 @@ public class BinanceUsdtProfitHandler implements IUsdtProfitHandler {
     symbolMap.forEach((symbol, value) -> {
       List<MyTrade> myTrades = syncRequestClient.getAccountTrades(symbol, null, null, null, null);
       if (!CollectionUtils.isEmpty(myTrades)) {
-        tradeMap.putAll(myTrades.stream().collect(
-            Collectors.toMap(myTrade -> String.valueOf(myTrade.getOrderId()), item -> item)));
+        for (MyTrade myTrade : myTrades) {
+          Long orderId = myTrade.getOrderId();
+          MyTrade myTradeInmap = tradeMap.get(String.valueOf(orderId));
+          if(Objects.nonNull(myTradeInmap)){
+            myTradeInmap.setRealizedPnl(myTradeInmap.getRealizedPnl().add(myTrade.getRealizedPnl()));
+            tradeMap.put(String.valueOf(orderId),myTradeInmap);
+          }else{
+            tradeMap.put(String.valueOf(orderId),myTrade);
+          }
+        }
       }
     });
     for (TradeFutureUsdtListResponse tradeFutureUsdtListResponse : mValue) {

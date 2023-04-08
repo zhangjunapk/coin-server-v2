@@ -1,11 +1,13 @@
 package org.zj.coin.tradeweb.helper;
 
 import com.alibaba.fastjson.JSON;
+import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -13,6 +15,7 @@ import javax.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -26,6 +29,7 @@ import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.tradeweb.component.OrderComponent;
 import org.zj.coin.tradeweb.config.MockTradeConfig;
+import org.zj.coin.tradeweb.config.MockTradeConfig.Account;
 import org.zj.coin.tradeweb.config.MockTradeConfig.Future;
 import org.zj.coin.tradeweb.constant.ContractTypeEnum;
 import org.zj.coin.tradeweb.constant.ExchangeEnum;
@@ -43,6 +47,9 @@ import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
 @Slf4j
 @Component
 public class TradeHelper {
+
+  @Value("${spring.profiles.active}")
+  private String active;
 
   @Autowired
   private ConfigFeign configFeign;
@@ -124,12 +131,14 @@ public class TradeHelper {
     //获取交易这个策略的用户列表
     List<UserStrategyRateVo> userStrategyRateList = configFeign
         .getUserStrategyRateList(param.getStrategyCode());
+
+    //add mock account when using dev profile
+    if(Objects.equals("dev",active)) {
+      addMockUsdtFutureAccount(userStrategyRateList);
+    }
     if (CollectionUtils.isEmpty(userStrategyRateList)) {
       log.info("没找到启用这个策略的用户信息");
     }
-
-    //add mock account
-    addMockUsdtFutureAccount(userStrategyRateList);
     //通过校验，去除不能进行交易的用户
     handleUsdtFutureRemoveUser(param, userStrategyRateList);
     //转换为交易数据，进行交易
@@ -157,10 +166,28 @@ public class TradeHelper {
    * @param userStrategyRateList
    */
   private void addMockUsdtFutureAccount(List<UserStrategyRateVo> userStrategyRateList) {
-    Optional.ofNullable(mockTradeConfig)
+    UserSecret mockFutureUsdtAccount = getMockFutureUsdtAccount();
+    if(Objects.nonNull(mockFutureUsdtAccount)){
+      Gson gson = new Gson();
+      UserStrategyRateVo userStrategyRateVo = gson
+          .fromJson(gson.toJson(mockFutureUsdtAccount), UserStrategyRateVo.class);
+      userStrategyRateVo.setUserId(0L);
+      userStrategyRateVo.setMaxAssetRate(BigDecimal.ONE);
+      userStrategyRateVo.setState(UserSecretStateEnum.Enable.getCode());
+      userStrategyRateList.add(userStrategyRateVo);
+    }
+  }
+
+  /**
+   * get mock future usdt account
+   * @return
+   */
+  public UserSecret getMockFutureUsdtAccount(){
+    return Optional.ofNullable(mockTradeConfig)
         .map(MockTradeConfig::getFuture)
-        .map(Future::getUsdt).ifPresent(account -> {
-          UserStrategyRateVo mockUsdtFutureAccount=new UserStrategyRateVo();
+        .map(Future::getUsdt)
+        .map((Function<Account, UserSecret>) account -> {
+          UserStrategyRateVo mockUsdtFutureAccount = new UserStrategyRateVo();
           mockUsdtFutureAccount.setId(account.getId());
           mockUsdtFutureAccount.setUserId(0L);
           mockUsdtFutureAccount.setExchange(account.getExchange());
@@ -168,8 +195,8 @@ public class TradeHelper {
           mockUsdtFutureAccount.setSk(account.getSk());
           mockUsdtFutureAccount.setMaxAssetRate(BigDecimal.ONE);
           mockUsdtFutureAccount.setState(UserSecretStateEnum.Enable.getCode());
-          userStrategyRateList.add(mockUsdtFutureAccount);
-        });
+          return mockUsdtFutureAccount;
+        }).orElse(null);
   }
 
   /**

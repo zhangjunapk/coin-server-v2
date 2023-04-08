@@ -3,19 +3,19 @@
 <mapper namespace="org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitRecordMapper">
 
   <insert id="insertBatch">
-    insert into analysis_trade_future_usdt_profit_record (id,
-    userSecretId,
+    insert into analysis_trade_future_usdt_profit_record (
+    user_secret_id,
     exchange,
-    strategyCode,
+    strategy_code,
     symbol,
-    openRecordId,
-    openOrderId,
-    closeOrderId,
-    openTime,
-    closeTime,
+    open_record_id,
+    open_order_id,
+    close_order_id,
+    open_time,
+    close_time,
     profit) values
-    <foreach collection="list" index="item" separator=",">
-      (#{item.id},
+    <foreach collection="list" item="item" separator=",">
+      (
       #{item.userSecretId},
       #{item.exchange},
       #{item.strategyCode},

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ListOperations;
@@ -26,6 +27,7 @@ import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
+@Slf4j
 @Service
 public class TradeAnalysisTaskService {
 
@@ -44,23 +46,25 @@ public class TradeAnalysisTaskService {
 
     List<UserSecret> userStrategies = configFeign.getUserSecrets(null);
     if (CollectionUtils.isEmpty(userStrategies)) {
+      log.info("userStrategies empty return");
       return;
     }
     Map<Long, UserSecret> userSecretMap = userStrategies.stream()
         .collect(Collectors.toMap(UserSecret::getId, item -> item));
 
     ListOperations<String, TradeFutureUsdtListResponse> listOps = redisComponent.listOps();
-    int start = 0, end = 50;
     while (true) {
+      log.info("start ,page");
       List<TradeFutureUsdtListResponse> tradeFutureUsdtListResponses = listOps
-          .range(RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED, start, end);
+          .rightPop(RedisKeyConstant.USER_TRADE_FUTURE_USDT_FILLED,50);
       if (CollectionUtils.isEmpty(tradeFutureUsdtListResponses)) {
+        log.info("return empty data");
         return;
       }
       Map<String, List<TradeFutureUsdtListResponse>> dateOpenOrderMap = tradeFutureUsdtListResponses
-          .stream().collect(Collectors.groupingBy(tradeFutureUsdtListResponse -> {
+          .stream().collect(Collectors.groupingBy(item -> {
             AtomicReference<String> dateStr = new AtomicReference<>("");
-            tradeFutureUsdtListResponse.getTradeFutureCloseOrderList().stream()
+            item.getTradeFutureCloseOrderList().stream()
                 .filter(tradeFutureCloseOrder -> Objects
                     .equals(tradeFutureCloseOrder.getState(), TradeOrderStateEnum.Filled.getCode()))
                 .findFirst().ifPresent(tradeFutureCloseOrder -> {
@@ -72,14 +76,13 @@ public class TradeAnalysisTaskService {
       dateOpenOrderMap.forEach((date, value) -> {
         Map<Long, List<TradeFutureUsdtListResponse>> userOrderMap = value.stream().collect(
             Collectors.groupingBy(
-                tradeFutureUsdtListResponse -> tradeFutureUsdtListResponse.getTradeFutureOpenOrder()
+                item -> item.getTradeFutureOpenOrder()
                     .getUserSecretId()));
         userOrderMap.forEach((userSecretId, mValue) -> {
           UserSecret userSecret = userSecretMap.get(userSecretId);
           doHandleProfit(date, userSecret, mValue);
         });
       });
-      start++;
     }
   }
 

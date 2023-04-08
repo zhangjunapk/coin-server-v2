@@ -19,6 +19,8 @@ import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.tradeweb.component.OrderComponent;
+import org.zj.coin.tradeweb.config.MockTradeConfig;
+import org.zj.coin.tradeweb.config.MockTradeConfig.Account;
 import org.zj.coin.tradeweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFailVo;
@@ -50,6 +52,8 @@ public class OrderService {
   private SymbolHelper symbolHelper;
   @Autowired
   private OrderComponent orderComponent;
+  @Autowired
+  private MockTradeConfig mockTradeConfig;
 
   /**
    * 检测usdt平仓单是否交易成功 交易成功修改状态，更新持仓信息(清掉)
@@ -77,6 +81,7 @@ public class OrderService {
                 tradeFutureOpenOrder -> tradeFutureOpenOrder));
 
     List<Long> userSecretIds = tradeFutureOpenOrders.stream().map(TradeFutureOpenOrder::getUserSecretId)
+        .distinct()
         .collect(Collectors.toList());
     List<UserSecret> userSecrets = configFeign.getUserSecrets(userSecretIds);
 
@@ -91,8 +96,22 @@ public class OrderService {
       }
       String openOrderId = tradeFutureCloseOrder.getParentCustomOrderId();
       TradeFutureOpenOrder tradeFutureOpenOrder = tradeFutureOpenOrderMap.get(openOrderId);
-      Long userId = tradeFutureOpenOrder.getUserSecretId();
-      UserSecret userSecret = userSecretMap.get(userId);
+      Long userSecretId = tradeFutureOpenOrder.getUserSecretId();
+      UserSecret userSecret = userSecretMap.get(userSecretId);
+      if(Objects.isNull(userSecret)){
+        if(userSecretId<=0){
+          Account usdt = mockTradeConfig.getFuture().getUsdt();
+          userSecret=new UserSecret();
+          userSecret.setId(userSecretId);
+          userSecret.setUserId(userSecretId);
+          userSecret.setAk(usdt.getAk());
+          userSecret.setSk(usdt.getSk());
+          userSecret.setExchange(usdt.getExchange());
+        }else{
+          log.info("cant found account:{}",userSecretId);
+          continue;
+        }
+      }
       ExchangeEnum of = ExchangeEnum.of(userSecret.getExchange());
 
       tradeHelper

@@ -4,8 +4,8 @@
 
   <insert id="insertBatch">
     insert into analysis_trade_future_usdt_profit_statistics
-    (`userSecretId`,
-    `strategyCode`,
+    (`user_secret_id`,
+    `strategy_code`,
     `date`,
     `profit`)
     values

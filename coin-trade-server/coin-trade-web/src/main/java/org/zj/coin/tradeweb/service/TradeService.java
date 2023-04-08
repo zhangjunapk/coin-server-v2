@@ -350,7 +350,15 @@ public class TradeService {
       tradeFutureCloseOrderMapper.updateById(tradeFutureCloseOrder);
     }
     //获取用户秘钥信息
-    UserSecret userSecret = configFeign.getUserSecret(tradeFutureOpenOrder.getUserSecretId());
+    UserSecret userSecret;
+    Long userSecretId = tradeFutureOpenOrder.getUserSecretId();
+    if (userSecretId > 0) {
+      userSecret = configFeign.getUserSecret(userSecretId);
+    } else {
+      //mock future usdt account
+      userSecret = tradeHelper.getMockFutureUsdtAccount();
+    }
+
     Integer exchange = userSecret.getExchange();
     ExchangeEnum of = ExchangeEnum.of(exchange);
     //获取这个开仓单的另一个订单，然后取消

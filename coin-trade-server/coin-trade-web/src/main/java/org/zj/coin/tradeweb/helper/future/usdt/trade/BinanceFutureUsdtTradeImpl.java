@@ -159,6 +159,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     SyncRequestClient syncRequestClient = SyncRequestClient
         .create(userSecret.getAk(), userSecret.getSk(),
             options);
+
     try {
       Order order = syncRequestClient.cancelOrder(symbol, null, customOrderId);
       log.info("币安取消订单结果:{}", JSON.toJSONString(order));
@@ -199,7 +200,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
   }
 
 
-  private Order getOrder(String symbol, String customOrderId, UserSecret userSecret) {
+  public Order getOrder(String symbol, String customOrderId, UserSecret userSecret) {
     try {
       RequestOptions options;
       if(userSecret.getId()<=0){
