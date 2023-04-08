@@ -4,9 +4,9 @@ server:
     context-path: /analysis-api
 spring:
   profiles:
-    active: pro
+    active: dev
   application:
-    name: coin-analysis-apin
+    name: coin-analysis-api
 mock:
   trade:
     future:
