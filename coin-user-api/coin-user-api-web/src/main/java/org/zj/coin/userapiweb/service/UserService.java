@@ -1,8 +1,10 @@
 package org.zj.coin.userapiweb.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.google.gson.Gson;
 import java.util.List;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 import org.jose4j.lang.JoseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,11 +16,13 @@ import org.zj.coin.sdk.user.common.util.JwtUtil;
 import org.zj.coin.sdk.user.common.util.PasswordUtil;
 import org.zj.coin.userapiweb.dao.UserInfoMapper;
 import org.zj.coin.userapiweb.model.UserLoginRequest;
+import org.zj.coin.userapiweb.model.UserStrategyRequest;
 import org.zj.coin.userapiweb.model.UserTokenResponse;
 
 /**
  * @author ZhangJun
  */
+@Slf4j
 @Service
 public class UserService {
 
@@ -57,10 +61,10 @@ public class UserService {
   /**
    * 获取用户启用的策略列表
    *
-   * @param userInfo
+   * @param request
    * @return
    */
-  public List<UserStrategy> strategyList(UserInfo userInfo) {
-    return configFeign.getUserStrategy(userInfo.getUserId());
+  public List<UserStrategy> strategyList(UserStrategyRequest request) {
+    return configFeign.getUserStrategy(request.getUserSecretId());
   }
 }

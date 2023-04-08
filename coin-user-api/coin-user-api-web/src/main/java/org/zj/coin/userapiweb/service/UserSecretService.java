@@ -1,4 +1,4 @@
-package org.zj.coin.tradeapi.web.service;
+package org.zj.coin.userapiweb.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -20,10 +20,10 @@
     select * from analysis_trade_future_usdt_profit_statistics
     where user_secret_id=#{param.userSecretId}
     <if test="param.fromDate!=null and param.fromDate!=''">
-      and tfco.deal_time <![CDATA[>=]]> concat(#{param.fromDate},' 00:00:00')
+      and `date` <![CDATA[>=]]> #{param.fromDate}
     </if>
     <if test="param.toDate!=null and param.toDate!=''">
-      and tfco.deal_time <![CDATA[<=]]> concat(#{param.toDate},' 23:59:59')
+      and `date` <![CDATA[<=]]> #{param.toDate}
     </if>
   </select>
 </mapper>
