@@ -52,8 +52,6 @@ public class OrderService {
   private SymbolHelper symbolHelper;
   @Autowired
   private OrderComponent orderComponent;
-  @Autowired
-  private MockTradeConfig mockTradeConfig;
 
   /**
    * 检测usdt平仓单是否交易成功 交易成功修改状态，更新持仓信息(清掉)
@@ -100,13 +98,7 @@ public class OrderService {
       UserSecret userSecret = userSecretMap.get(userSecretId);
       if(Objects.isNull(userSecret)){
         if(userSecretId<=0){
-          Account usdt = mockTradeConfig.getFuture().getUsdt();
-          userSecret=new UserSecret();
-          userSecret.setId(userSecretId);
-          userSecret.setUserId(userSecretId);
-          userSecret.setAk(usdt.getAk());
-          userSecret.setSk(usdt.getSk());
-          userSecret.setExchange(usdt.getExchange());
+          userSecret=tradeHelper.getMockFutureUsdtAccount();
         }else{
           log.info("cant found account:{}",userSecretId);
           continue;
