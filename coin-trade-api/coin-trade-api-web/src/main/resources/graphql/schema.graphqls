@@ -16,9 +16,16 @@ type PositionInfo {
 #"获取所有仓位"
 type Query {
     positionInfos(request:PositionListRequest): [PositionInfo]
+    getUserSecretList:[UserSecret]
+}
+
+type UserSecret{
+    id:Int
+    exchange:Int
 }
 
 input PositionListRequest{
+    userSecretId:Int
     strategyCode:String
 }
 
