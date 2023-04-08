@@ -3,10 +3,13 @@ package org.zj.coin.alysisapiweb.service;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -14,6 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.zj.coin.alysisapiweb.config.MockTradeConfig;
+import org.zj.coin.alysisapiweb.config.MockTradeConfig.Account;
+import org.zj.coin.alysisapiweb.config.MockTradeConfig.Future;
 import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitRecordMapper;
 import org.zj.coin.alysisapiweb.dao.AnalysisTradeFutureUsdtProfitStatisticsMapper;
 import org.zj.coin.alysisapiweb.helper.ProfitHandler;
@@ -21,7 +27,9 @@ import org.zj.coin.anlysisapicommon.constant.RedisKeyConstant;
 import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitRecord;
 import org.zj.coin.anlysisapicommon.po.AnalysisTradeFutureUsdtProfitStatistics;
 import org.zj.coin.config.common.constant.ExchangeEnum;
+import org.zj.coin.config.common.constant.UserSecretStateEnum;
 import org.zj.coin.config.common.po.UserSecret;
+import org.zj.coin.config.common.vo.UserStrategyRateVo;
 import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
@@ -41,6 +49,8 @@ public class TradeAnalysisTaskService {
   private ProfitHandler profitHandler;
   @Autowired
   private RedisComponent<TradeFutureUsdtListResponse> redisComponent;
+  @Autowired
+  private MockTradeConfig mockTradeConfig;
 
   public void handleTradeFutureUsdtAnalysis() {
 
@@ -79,13 +89,39 @@ public class TradeAnalysisTaskService {
                 item -> item.getTradeFutureOpenOrder()
                     .getUserSecretId()));
         userOrderMap.forEach((userSecretId, mValue) -> {
-          UserSecret userSecret = userSecretMap.get(userSecretId);
+          UserSecret userSecret;
+          if(userSecretId>0){
+            userSecret = userSecretMap.get(userSecretId);
+          }else{
+            userSecret = getMockFutureUsdtAccount();
+          }
           doHandleProfit(date, userSecret, mValue);
         });
       });
     }
   }
 
+
+  /**
+   * get mock future usdt account
+   * @return
+   */
+  public UserSecret getMockFutureUsdtAccount(){
+    return Optional.ofNullable(mockTradeConfig)
+        .map(MockTradeConfig::getFuture)
+        .map(Future::getUsdt)
+        .map((Function<Account, UserSecret>) account -> {
+          UserStrategyRateVo mockUsdtFutureAccount = new UserStrategyRateVo();
+          mockUsdtFutureAccount.setId(account.getId());
+          mockUsdtFutureAccount.setUserId(0L);
+          mockUsdtFutureAccount.setExchange(account.getExchange());
+          mockUsdtFutureAccount.setAk(account.getAk());
+          mockUsdtFutureAccount.setSk(account.getSk());
+          mockUsdtFutureAccount.setMaxAssetRate(BigDecimal.ONE);
+          mockUsdtFutureAccount.setState(UserSecretStateEnum.Enable.getCode());
+          return mockUsdtFutureAccount;
+        }).orElse(null);
+  }
 
   private void doHandleProfit(String date, UserSecret userSecret,
       List<TradeFutureUsdtListResponse> mValue) {
@@ -102,20 +138,29 @@ public class TradeAnalysisTaskService {
             .toMap(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode, item -> item));
 
     List<AnalysisTradeFutureUsdtProfitStatistics> batchInsert = new ArrayList<>();
+    Map<String,AnalysisTradeFutureUsdtProfitStatistics> strategyCodeProfitMap=new HashMap<>();
     for (AnalysisTradeFutureUsdtProfitRecord analysisTradeFutureUsdtProfitRecord :
         analysisTradeFutureUsdtProfitRecords) {
       String symbol = analysisTradeFutureUsdtProfitRecord.getSymbol();
+      String strategyCode = analysisTradeFutureUsdtProfitRecord.getStrategyCode();
+      BigDecimal profit = analysisTradeFutureUsdtProfitRecord.getProfit();
       AnalysisTradeFutureUsdtProfitStatistics currentAnalysisTradeFutureUsdtProfitStatistics =
           profitStatisticsMap.get(symbol);
       if (Objects.isNull(currentAnalysisTradeFutureUsdtProfitStatistics)) {
-        AnalysisTradeFutureUsdtProfitStatistics insert = new AnalysisTradeFutureUsdtProfitStatistics();
-        insert.setProfit(analysisTradeFutureUsdtProfitRecord.getProfit());
-        insert.setDate(date);
-        insert.setStrategyCode(analysisTradeFutureUsdtProfitRecord.getStrategyCode());
-        insert.setUserSecretId(analysisTradeFutureUsdtProfitRecord.getUserSecretId());
-        batchInsert.add(insert);
+        AnalysisTradeFutureUsdtProfitStatistics analysisTradeFutureUsdtProfitStatistics1 = strategyCodeProfitMap.get(strategyCode);
+        if(Objects.isNull(analysisTradeFutureUsdtProfitStatistics1)){
+          AnalysisTradeFutureUsdtProfitStatistics insert = new AnalysisTradeFutureUsdtProfitStatistics();
+          insert.setProfit(profit);
+          insert.setDate(date);
+          insert.setStrategyCode(analysisTradeFutureUsdtProfitRecord.getStrategyCode());
+          insert.setUserSecretId(analysisTradeFutureUsdtProfitRecord.getUserSecretId());
+          strategyCodeProfitMap.put(strategyCode,insert);
+        }else{
+          //update
+          analysisTradeFutureUsdtProfitStatistics1.setProfit(profit.add(analysisTradeFutureUsdtProfitStatistics1.getProfit()));
+        }
+        batchInsert.addAll(strategyCodeProfitMap.values());
       } else {
-        BigDecimal profit = currentAnalysisTradeFutureUsdtProfitStatistics.getProfit();
         currentAnalysisTradeFutureUsdtProfitStatistics
             .setProfit(profit.add(analysisTradeFutureUsdtProfitRecord.getProfit()));
         analysisTradeFutureUsdtProfitStatisticsMapper

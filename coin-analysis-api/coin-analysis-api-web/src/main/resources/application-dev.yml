@@ -30,7 +30,7 @@ business:
   vpn-proxy:
     enable: 1
     host: 127.0.0.1
-    port: 41091
+    port: 9910
     wsPort: 22032
 
 notice:

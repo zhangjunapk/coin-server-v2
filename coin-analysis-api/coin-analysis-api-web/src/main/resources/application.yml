@@ -4,6 +4,14 @@ server:
     context-path: /analysis-api
 spring:
   profiles:
-    active: dev
+    active: pro
   application:
-    name: coin-analysis-api
+    name: coin-analysis-apin
+mock:
+  trade:
+    future:
+      usdt:
+        id: 0
+        exchange: 1 # binance
+        ak: 7daec53bd38c7543a29a67179f287d6ff4e31f97be1cc304e0d82c6bb13f70b8
+        sk: 569841b65938a8e314e3467f565a20a836f81734a51bdacca2e283e486ebe252
