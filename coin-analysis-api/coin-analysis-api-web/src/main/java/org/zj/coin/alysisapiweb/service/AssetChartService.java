@@ -154,7 +154,7 @@ public class AssetChartService {
     }
   }
 
-  public AssetChartResponse assetChartV2(StrategyAssetChartParam param) {
+  public AssetChartResponse assetChartV2(StrategyAssetChartParam param) throws ParseException {
     AssetChartResponse assetChartResponse = new AssetChartResponse();
 
     List<AnalysisTradeFutureUsdtProfitStatistics> analysisTradeFutureUsdtProfitStatistics = analysisTradeFutureUsdtProfitStatisticsMapper
@@ -167,10 +167,23 @@ public class AssetChartService {
             Collectors.toList());
     assetChartResponse.setStrategies(strategyCodes);
     List<Map<String,Object>> datas=new ArrayList<>();
-    for (AnalysisTradeFutureUsdtProfitStatistics analysisTradeFutureUsdtProfitStatistic : analysisTradeFutureUsdtProfitStatistics) {
+
+    Map<String, List<AnalysisTradeFutureUsdtProfitStatistics>> dateStatisticsMap = analysisTradeFutureUsdtProfitStatistics
+        .stream().collect(Collectors.groupingBy(AnalysisTradeFutureUsdtProfitStatistics::getDate));
+
+    for (Date date = DateUtils.parseDateStrictly(param.getFromDate(), "yyy-MM-dd");
+        !date.after(DateUtils.parseDate(param.getToDate(), "yyyy-MM-dd"));
+        date = DateUtils.addDays(date, 1)) {
+      String currentDateString = DateFormatUtils.format(date, "yyyy-MM-dd");
       Map<String,Object> item=new HashMap<>();
-      item.put("name",analysisTradeFutureUsdtProfitStatistic.getDate());
-      item.put(analysisTradeFutureUsdtProfitStatistic.getStrategyCode(),analysisTradeFutureUsdtProfitStatistic.getProfit());
+      item.put("name",currentDateString);
+      List<AnalysisTradeFutureUsdtProfitStatistics> analysisTradeFutureUsdtProfitStatistics1 = dateStatisticsMap
+          .get(currentDateString);
+      if(!CollectionUtils.isEmpty(analysisTradeFutureUsdtProfitStatistics1)){
+        for (AnalysisTradeFutureUsdtProfitStatistics tradeFutureUsdtProfitStatistics : analysisTradeFutureUsdtProfitStatistics1) {
+          item.put(tradeFutureUsdtProfitStatistics.getStrategyCode(),tradeFutureUsdtProfitStatistics.getProfit());
+        }
+      }
       datas.add(item);
     }
     assetChartResponse.setDatas(datas);
