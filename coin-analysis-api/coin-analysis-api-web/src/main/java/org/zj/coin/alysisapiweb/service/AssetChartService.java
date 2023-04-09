@@ -163,7 +163,8 @@ public class AssetChartService {
       return assetChartResponse;
     }
     List<String> strategyCodes = analysisTradeFutureUsdtProfitStatistics.stream()
-        .map(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode).collect(
+        .map(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode)
+        .distinct().collect(
             Collectors.toList());
     assetChartResponse.setStrategies(strategyCodes);
     List<Map<String,Object>> datas=new ArrayList<>();
@@ -179,9 +180,20 @@ public class AssetChartService {
       item.put("name",currentDateString);
       List<AnalysisTradeFutureUsdtProfitStatistics> analysisTradeFutureUsdtProfitStatistics1 = dateStatisticsMap
           .get(currentDateString);
-      if(!CollectionUtils.isEmpty(analysisTradeFutureUsdtProfitStatistics1)){
-        for (AnalysisTradeFutureUsdtProfitStatistics tradeFutureUsdtProfitStatistics : analysisTradeFutureUsdtProfitStatistics1) {
-          item.put(tradeFutureUsdtProfitStatistics.getStrategyCode(),tradeFutureUsdtProfitStatistics.getProfit());
+      if(Objects.isNull(analysisTradeFutureUsdtProfitStatistics1)){
+        analysisTradeFutureUsdtProfitStatistics1=new ArrayList<>();
+      }
+      Map<String, AnalysisTradeFutureUsdtProfitStatistics> dateStrategyMap = analysisTradeFutureUsdtProfitStatistics1
+          .stream().collect(Collectors
+              .toMap(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode, value -> value));
+
+      for (String strategyCode : strategyCodes) {
+        AnalysisTradeFutureUsdtProfitStatistics analysisTradeFutureUsdtProfitStatistics2 = dateStrategyMap
+            .get(strategyCode);
+        if (Objects.isNull(analysisTradeFutureUsdtProfitStatistics2)) {
+          item.put(strategyCode, 0);
+        } else {
+          item.put(strategyCode, analysisTradeFutureUsdtProfitStatistics2.getProfit());
         }
       }
       datas.add(item);
