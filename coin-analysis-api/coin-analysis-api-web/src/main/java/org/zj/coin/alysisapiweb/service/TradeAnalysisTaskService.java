@@ -161,7 +161,10 @@ public class TradeAnalysisTaskService {
           analysisTradeFutureUsdtProfitStatistics1.setProfit(profit.add(analysisTradeFutureUsdtProfitStatistics1.getProfit()));
         }
       } else {
-        LambdaUpdateWrapper<AnalysisTradeFutureUsdtProfitStatistics> wrapper = Wrappers.<AnalysisTradeFutureUsdtProfitStatistics>lambdaUpdate().setSql(
+        LambdaUpdateWrapper<AnalysisTradeFutureUsdtProfitStatistics> wrapper = Wrappers.<AnalysisTradeFutureUsdtProfitStatistics>lambdaUpdate()
+            .eq(AnalysisTradeFutureUsdtProfitStatistics::getDate,date)
+            .eq(AnalysisTradeFutureUsdtProfitStatistics::getStrategyCode,analysisTradeFutureUsdtProfitRecord.getStrategyCode())
+            .setSql(
             MessageFormat.format("profit=profit+{0}",
                 analysisTradeFutureUsdtProfitRecord.getProfit()));
 
