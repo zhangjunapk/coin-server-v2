@@ -1,7 +1,10 @@
 package org.zj.coin.alysisapiweb.service;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.math.BigDecimal;
+import java.sql.Wrapper;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -158,10 +161,12 @@ public class TradeAnalysisTaskService {
           analysisTradeFutureUsdtProfitStatistics1.setProfit(profit.add(analysisTradeFutureUsdtProfitStatistics1.getProfit()));
         }
       } else {
-        currentAnalysisTradeFutureUsdtProfitStatistics
-            .setProfit(profit.add(analysisTradeFutureUsdtProfitRecord.getProfit()));
+        LambdaUpdateWrapper<AnalysisTradeFutureUsdtProfitStatistics> wrapper = Wrappers.<AnalysisTradeFutureUsdtProfitStatistics>lambdaUpdate().setSql(
+            MessageFormat.format("profit=profit+{0}",
+                analysisTradeFutureUsdtProfitRecord.getProfit()));
+
         analysisTradeFutureUsdtProfitStatisticsMapper
-            .updateById(currentAnalysisTradeFutureUsdtProfitStatistics);
+            .update(currentAnalysisTradeFutureUsdtProfitStatistics,wrapper);
       }
     }
     List<AnalysisTradeFutureUsdtProfitStatistics> batchInsert = new ArrayList<>(
