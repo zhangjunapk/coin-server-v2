@@ -118,8 +118,9 @@ public class UserCheckAssetRateFilter implements IUserCheckFilter {
     userSecret.setExchange(param.getExchange().getCode());
     userSecret.setAk(param.getAk());
     userSecret.setSk(param.getSk());
+    userSecret.setId(param.getUserSecretId());
     return walletHelper
-        .getUsdtFutureAvailableBalance(userSecret, "USDT");
+        .getUsdtFutureAvailableBalance(userSecret, "USDT",param.getStrategyCode());
   }
 
   /**

@@ -1,7 +1,7 @@
 package org.zj.coin.tradeweb.helper.future.usdt.leverage;
 
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.constant.BinanceApiConstants;
 import com.binance.client.model.trade.AccountInformation;
 import com.binance.client.model.trade.Position;
@@ -33,9 +33,9 @@ public class BinanceFutureLeverageImpl implements IUsdtFutureLeverage {
       requestOptions=new RequestOptions();
     }
 
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(userSecret.getAk(), userSecret.getSk(), requestOptions);
-    AccountInformation accountInformation = syncRequestClient.getAccountInformation();
+    AccountInformation accountInformation = syncFapiRequestClient.getAccountInformation();
     List<Position> positions = accountInformation.getPositions();
     for (Position position : positions) {
       if (Objects.equals(position.getSymbol(), symbol)) {

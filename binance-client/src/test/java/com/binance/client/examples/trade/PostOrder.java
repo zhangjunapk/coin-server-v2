@@ -1,7 +1,7 @@
 package com.binance.client.examples.trade;
 
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 
 import com.binance.client.examples.constants.PrivateConfig;
 import com.binance.client.model.enums.*;
@@ -9,14 +9,16 @@ import com.binance.client.model.enums.*;
 public class PostOrder {
     public static void main(String[] args) {
         RequestOptions options = new RequestOptions();
-        SyncRequestClient syncRequestClient = SyncRequestClient.create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
+        SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
+            .create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
                 options);
 //        System.out.println(syncRequestClient.postOrder("BTCUSDT", OrderSide.SELL, PositionSide.BOTH, OrderType.LIMIT, TimeInForce.GTC,
 //                "1", "1", null, null, null, null));
 
         // place dual position side order.
         // Switch between dual or both position side, call: com.binance.client.examples.trade.ChangePositionSide
-        System.out.println(syncRequestClient.postOrder("DOGEUSDT", OrderSide.SELL, PositionSide.SHORT, OrderType.LIMIT, TimeInForce.GTC,
+        System.out.println(syncFapiRequestClient
+            .postOrder("DOGEUSDT", OrderSide.SELL, PositionSide.SHORT, OrderType.LIMIT, TimeInForce.GTC,
                 "50", "0.14369", null, null, null, null, NewOrderRespType.RESULT));
     }
 }

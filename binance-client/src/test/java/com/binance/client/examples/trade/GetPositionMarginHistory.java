@@ -1,7 +1,7 @@
 package com.binance.client.examples.trade;
 
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.examples.constants.PrivateConfig;
 
 /**
@@ -15,12 +15,14 @@ public class GetPositionMarginHistory {
 
     public static void main(String[] args) {
         RequestOptions options = new RequestOptions();
-        SyncRequestClient syncRequestClient = SyncRequestClient.create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
+        SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
+            .create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
                 options);
 
         long endTime = System.currentTimeMillis();
         long startTime = endTime - (24 * 60 * 60 * 1000);
         int limit = 500;
-        System.out.println(syncRequestClient.getPositionMarginHistory("BTCUSDT", INCREASE_MARGIN_TYPE, startTime, endTime, limit));
+        System.out.println(syncFapiRequestClient
+            .getPositionMarginHistory("BTCUSDT", INCREASE_MARGIN_TYPE, startTime, endTime, limit));
     }
 }

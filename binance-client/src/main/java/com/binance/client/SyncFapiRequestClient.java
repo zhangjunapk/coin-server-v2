@@ -17,7 +17,7 @@ import java.util.List;
  * If the invoking failed or timeout, the
  * {@link com.binance.client.exception.BinanceApiException} will be thrown.
  */
-public interface SyncRequestClient {
+public interface SyncFapiRequestClient {
 
     /**
      * Create the synchronous client. All interfaces defined in synchronous client
@@ -25,7 +25,7 @@ public interface SyncRequestClient {
      *
      * @return The instance of synchronous client.
      */
-    static SyncRequestClient create() {
+    static SyncFapiRequestClient create() {
         return create("", "", new RequestOptions());
     }
 
@@ -37,7 +37,7 @@ public interface SyncRequestClient {
      * @param secretKey The private key applied from binance.
      * @return The instance of synchronous client.
      */
-    static SyncRequestClient create(String apiKey, String secretKey) {
+    static SyncFapiRequestClient create(String apiKey, String secretKey) {
         return BinanceApiInternalFactory.getInstance().createSyncRequestClient(apiKey, secretKey, new RequestOptions());
     }
 
@@ -50,7 +50,7 @@ public interface SyncRequestClient {
      * @param options   The request option.
      * @return The instance of synchronous client.
      */
-    static SyncRequestClient create(String apiKey, String secretKey, RequestOptions options) {
+    static SyncFapiRequestClient create(String apiKey, String secretKey, RequestOptions options) {
         return BinanceApiInternalFactory.getInstance().createSyncRequestClient(apiKey, secretKey, options);
     }
 

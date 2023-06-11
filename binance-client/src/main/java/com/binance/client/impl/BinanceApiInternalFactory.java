@@ -1,9 +1,11 @@
 package com.binance.client.impl;
 
 import com.binance.client.RequestOptions;
+import com.binance.client.SapiRequestOptions;
 import com.binance.client.SubscriptionClient;
 import com.binance.client.SubscriptionOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
+import com.binance.client.SyncSapiRequestClient;
 import java.net.URI;
 
 public final class BinanceApiInternalFactory {
@@ -17,11 +19,18 @@ public final class BinanceApiInternalFactory {
     private BinanceApiInternalFactory() {
     }
 
-    public SyncRequestClient createSyncRequestClient(String apiKey, String secretKey, RequestOptions options) {
+    public SyncFapiRequestClient createSyncRequestClient(String apiKey, String secretKey, RequestOptions options) {
         RequestOptions requestOptions = new RequestOptions(options);
-        RestApiRequestImpl requestImpl = new RestApiRequestImpl(apiKey, secretKey, requestOptions);
-        return new SyncRequestImpl(requestImpl);
+        RestFApiRequestImpl requestImpl = new RestFApiRequestImpl(apiKey, secretKey, requestOptions);
+        return new SyncFapiRequestImpl(requestImpl);
     }
+
+    public SyncSapiRequestClient createSapiSyncRequestClient(String apiKey, String secretKey, SapiRequestOptions options){
+        SapiRequestOptions requestOptions = new SapiRequestOptions(options);
+        RestSApiRequestImpl requestImpl = new RestSApiRequestImpl(apiKey, secretKey, requestOptions);
+        return new SyncSapiRequestClientImpl(requestImpl);
+    }
+
 
     public SubscriptionClient createSubscriptionClient(SubscriptionOptions options) {
         SubscriptionOptions subscriptionOptions = new SubscriptionOptions(options);

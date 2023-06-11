@@ -1,7 +1,7 @@
 package com.binance.client.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.model.ResponseResult;
 import com.binance.client.model.market.*;
 import com.binance.client.model.enums.*;
@@ -9,11 +9,11 @@ import com.binance.client.model.trade.*;
 
 import java.util.List;
 
-public class SyncRequestImpl implements SyncRequestClient {
+public class SyncFapiRequestImpl implements SyncFapiRequestClient {
 
-    private final RestApiRequestImpl requestImpl;
+    private final RestFApiRequestImpl requestImpl;
 
-    SyncRequestImpl(RestApiRequestImpl requestImpl) {
+    SyncFapiRequestImpl(RestFApiRequestImpl requestImpl) {
         this.requestImpl = requestImpl;
     }
 

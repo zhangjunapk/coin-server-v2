@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
-import org.zj.coin.tradeweb.constant.ContractTypeEnum;
+import org.zj.coin.trade.common.constant.ContractTypeEnum;
 import org.zj.coin.tradeweb.constant.TradeConstant;
 import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
 

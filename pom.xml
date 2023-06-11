@@ -22,6 +22,7 @@
     <module>coin-sdk-result-common</module>
     <module>coin-analysis-api</module>
     <module>coin-sdk-redis</module>
+    <module>coin-sdk-redisson</module>
   </modules>
 
   <properties>
@@ -80,7 +81,7 @@
       <dependency>
         <groupId>org.zj</groupId>
         <artifactId>coin-config-proxy</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>1.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.zj</groupId>
@@ -105,7 +106,7 @@
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-data-redis</artifactId>
-        <version>2.6.1</version>
+        <version>2.7.8</version>
       </dependency>
       <dependency>
         <groupId>mysql</groupId>
@@ -233,6 +234,27 @@
         <version>2.11</version>
       </dependency>
       <dependency>
+        <groupId>org.redisson</groupId>
+        <artifactId>redisson</artifactId>
+        <version>3.16.8</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-context</artifactId>
+        <version>5.3.23</version>
+        <scope>compile</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.redisson</groupId>
+        <artifactId>redisson</artifactId>
+        <version>3.21.1</version>
+      </dependency>
+      <dependency>
+        <groupId>org.zj</groupId>
+        <artifactId>coin-sdk-redisson</artifactId>
+        <version>1.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
         <groupId>org.zj</groupId>
         <artifactId>coin-sdk-result-common</artifactId>
         <version>1.0-SNAPSHOT</version>
@@ -255,7 +277,7 @@
       <dependency>
         <groupId>org.zj</groupId>
         <artifactId>coin-trade-proxy</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>1.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.zj</groupId>

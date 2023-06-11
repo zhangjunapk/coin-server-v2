@@ -31,7 +31,7 @@ import org.zj.coin.tradeweb.component.OrderComponent;
 import org.zj.coin.tradeweb.config.MockTradeConfig;
 import org.zj.coin.tradeweb.config.MockTradeConfig.Account;
 import org.zj.coin.tradeweb.config.MockTradeConfig.Future;
-import org.zj.coin.tradeweb.constant.ContractTypeEnum;
+import org.zj.coin.trade.common.constant.ContractTypeEnum;
 import org.zj.coin.tradeweb.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFailVo;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFilledVo;

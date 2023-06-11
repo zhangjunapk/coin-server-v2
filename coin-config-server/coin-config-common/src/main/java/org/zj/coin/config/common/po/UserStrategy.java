@@ -28,6 +28,10 @@ public class UserStrategy {
   private String strategyCode;
 
   /**
+   * rate fixed 0disable 1 enable
+   */
+  private Integer rateFixed;
+  /**
    * 最大资金使用比例
    */
   private BigDecimal maxAssetRate;

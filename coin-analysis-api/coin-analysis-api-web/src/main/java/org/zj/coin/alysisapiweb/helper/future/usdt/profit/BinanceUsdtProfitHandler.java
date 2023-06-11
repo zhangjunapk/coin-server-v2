@@ -1,7 +1,7 @@
 package org.zj.coin.alysisapiweb.helper.future.usdt.profit;
 
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.constant.BinanceApiConstants;
 import com.binance.client.model.trade.MyTrade;
 import java.math.BigDecimal;
@@ -46,7 +46,7 @@ public class BinanceUsdtProfitHandler implements IUsdtProfitHandler {
       options=new RequestOptions();
     }
 
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(userSecret.getAk(), userSecret.getSk(),
             options);
 
@@ -57,7 +57,7 @@ public class BinanceUsdtProfitHandler implements IUsdtProfitHandler {
 
     Map<String, MyTrade> tradeMap = new HashMap<>();
     symbolMap.forEach((symbol, value) -> {
-      List<MyTrade> myTrades = syncRequestClient.getAccountTrades(symbol, null, null, null, null);
+      List<MyTrade> myTrades = syncFapiRequestClient.getAccountTrades(symbol, null, null, null, null);
       if (!CollectionUtils.isEmpty(myTrades)) {
         for (MyTrade myTrade : myTrades) {
           Long orderId = myTrade.getOrderId();

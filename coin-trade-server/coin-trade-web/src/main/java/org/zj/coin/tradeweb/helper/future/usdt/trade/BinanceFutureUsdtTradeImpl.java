@@ -2,7 +2,7 @@ package org.zj.coin.tradeweb.helper.future.usdt.trade;
 
 import com.alibaba.fastjson.JSON;
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.constant.BinanceApiConstants;
 import com.binance.client.exception.BinanceApiException;
 import com.binance.client.model.ResponseResult;
@@ -62,7 +62,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
       options=new RequestOptions();
     }
 
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(tradeFutureUsdtVo.getAk(), tradeFutureUsdtVo.getSk(), options);
     JsonArray jsonArray = new JsonArray();
     //设置交易量
@@ -71,7 +71,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     jsonArray.add(jsonObject);
     try {
       log.info("提交订单到交易所,参数:{}", jsonArray);
-      List<Object> objects = syncRequestClient.postBatchOrders(jsonArray.toString());
+      List<Object> objects = syncFapiRequestClient.postBatchOrders(jsonArray.toString());
       log.info("提交订单到交易所，响应:{}", JSON.toJSONString(objects));
       //发送本地消息，写表，订单表，持仓表，更新资金使用比例
       return handleTradeResponse(tradeFutureUsdtVo, objects);
@@ -156,12 +156,12 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
     }else{
       options=new RequestOptions();
     }
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(userSecret.getAk(), userSecret.getSk(),
             options);
 
     try {
-      Order order = syncRequestClient.cancelOrder(symbol, null, customOrderId);
+      Order order = syncFapiRequestClient.cancelOrder(symbol, null, customOrderId);
       log.info("币安取消订单结果:{}", JSON.toJSONString(order));
     }catch (BinanceApiException e){
       e.printStackTrace();
@@ -210,10 +210,10 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
       }else{
         options=new RequestOptions();
       }
-      SyncRequestClient syncRequestClient = SyncRequestClient
+      SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
           .create(userSecret.getAk(), userSecret.getSk(), options);
       //找不到订单会报错，怀疑币安会删订单数据
-      Order order = syncRequestClient.getOrder(symbol, null, customOrderId);
+      Order order = syncFapiRequestClient.getOrder(symbol, null, customOrderId);
       //根据订单状态，返回
       String status = order.getStatus();
       log.info("orderId:{},symbol:{},status:{}", customOrderId, symbol, status);

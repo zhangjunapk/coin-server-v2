@@ -2,7 +2,7 @@ package com.binance.client.examples.trade;
 
 import com.alibaba.fastjson.JSONArray;
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.examples.constants.PrivateConfig;
 
 
@@ -14,14 +14,16 @@ public class BatchCancelOrders {
 
     public static void main(String[] args) {
         RequestOptions options = new RequestOptions();
-        SyncRequestClient syncRequestClient = SyncRequestClient.create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
+        SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
+            .create(PrivateConfig.API_KEY, PrivateConfig.SECRET_KEY,
                 options);
 
         // batch cancel by order ids
         JSONArray orderIds = new JSONArray();
         orderIds.add(180L);
         orderIds.add(181L);
-        System.out.println(syncRequestClient.batchCancelOrders("BTCUSDT", orderIds.toJSONString(), null));
+        System.out.println(
+            syncFapiRequestClient.batchCancelOrders("BTCUSDT", orderIds.toJSONString(), null));
 
         // batch cancel by client order ids
 //        JSONArray origClientOrderIds = new JSONArray();

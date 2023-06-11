@@ -20,6 +20,7 @@ import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.request.UpdateAssetRateParam;
 import org.zj.coin.configproxy.feign.ConfigFeign;
 import org.zj.coin.sdk.redis.component.RedisComponent;
+import org.zj.coin.trade.common.constant.ContractTypeEnum;
 import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
@@ -37,6 +38,7 @@ import org.zj.coin.tradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.coin.tradeweb.helper.LeverageHelper;
 import org.zj.coin.tradeweb.helper.SymbolHelper;
 import org.zj.coin.tradeweb.helper.TradeHelper;
+import org.zj.coin.tradeweb.helper.WalletHelper;
 import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
@@ -67,6 +69,8 @@ public class TradeService {
   private ConfigFeign configFeign;
   @Autowired
   private RedisComponent redisComponent;
+  @Autowired
+  private WalletHelper walletHelper;
 
   /**
    * usdt合约下单成功后，提交止盈单
@@ -198,7 +202,20 @@ public class TradeService {
       //开仓单
       saveFutureOpenOrder(tradeFutureUsdtOpenSuccessVo);
       updateFutureOpenPosition(tradeFutureUsdtOpenSuccessVo);
+      updateFreezeBalance(tradeFutureUsdtOpenSuccessVo);
     }
+  }
+
+  /**
+   * update freeze balance
+   * @param tradeFutureUsdtOpenSuccessVo
+   */
+  private void updateFreezeBalance(TradeFutureUsdtOpenSuccessVo tradeFutureUsdtOpenSuccessVo) {
+    Long userSecretId = tradeFutureUsdtOpenSuccessVo.getUserSecretId();
+    String strategyCode = tradeFutureUsdtOpenSuccessVo.getStrategyCode();
+    BigDecimal cost = tradeFutureUsdtOpenSuccessVo.getCost().negate();
+    log.info("trade success ,update freeze balance,userSecretId:{}.strategyCode:{},cost:{}",userSecretId,strategyCode,cost);
+    walletHelper.incrFreezeAmount(ContractTypeEnum.FUTURE_U.getCode(), userSecretId,strategyCode,cost);
   }
 
   /**

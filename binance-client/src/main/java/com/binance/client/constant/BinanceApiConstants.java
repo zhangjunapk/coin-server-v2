@@ -13,6 +13,11 @@ public class BinanceApiConstants {
     public static final String API_BASE_URL = "https://fapi.binance.com";
 
     /**
+     * sapi base URL
+     */
+    public static final String SAPI_BASE_USR="https://api.binance.com";
+
+    /**
      * TEST REST API usdt future base URL
      */
     public static final String FUTURE_USDT_API_BASE_MOCK_URL="https://testnet.binancefuture.com";

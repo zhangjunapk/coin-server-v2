@@ -18,4 +18,21 @@ public interface IWallet {
    * @return
    */
   BigDecimal getBalance(UserSecret userSecret, String symbol);
+
+  /**
+   * get asset balance
+   * @param userSecret
+   * @param symbol
+   * @return
+   */
+  BigDecimal getFundingAsset(UserSecret userSecret,String symbol);
+
+  /**
+   * user transfer
+   * @param fromType
+   * @param toType
+   * @param amount
+   * @return
+   */
+  boolean transfer(UserSecret userSecret,Integer fromType, Integer toType, String symbol,BigDecimal amount);
 }

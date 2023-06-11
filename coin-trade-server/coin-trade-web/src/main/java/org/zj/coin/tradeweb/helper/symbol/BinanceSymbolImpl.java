@@ -1,7 +1,7 @@
 package org.zj.coin.tradeweb.helper.symbol;
 
 import com.binance.client.RequestOptions;
-import com.binance.client.SyncRequestClient;
+import com.binance.client.SyncFapiRequestClient;
 import com.binance.client.model.market.SymbolPrice;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -26,16 +26,16 @@ public class BinanceSymbolImpl implements ISymbol {
   @Override
   public List<SymbolPrice> getLatestPrice() {
     //获得合约价格
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(null, null, new RequestOptions());
-    return syncRequestClient.getSymbolPriceTicker(null);
+    return syncFapiRequestClient.getSymbolPriceTicker(null);
   }
 
   @Override
   public SymbolPrice getLatestPrice(String symbol) {
-    SyncRequestClient syncRequestClient = SyncRequestClient
+    SyncFapiRequestClient syncFapiRequestClient = SyncFapiRequestClient
         .create(null, null, new RequestOptions());
-    List<SymbolPrice> symbolPriceTicker = syncRequestClient.getSymbolPriceTicker(symbol);
+    List<SymbolPrice> symbolPriceTicker = syncFapiRequestClient.getSymbolPriceTicker(symbol);
     if (!CollectionUtils.isEmpty(symbolPriceTicker)) {
       return symbolPriceTicker.get(0);
     }

@@ -180,7 +180,6 @@ public class OrderService {
             .eq(TradeFutureOpenOrder::getCustomOrderId, parentCustomOrderId));
 
     if(Objects.nonNull(tradeFutureOpenOrder)&&Objects.equals(tradeFutureOpenOrder.getChildState(), TradeOrderStateEnum.Filled.getCode())){
-      log.info("openOrder child has bean deal:{}",parentCustomOrderId);
       return;
     }
     String symbol = tradeFutureUsdtCloseFailVo.getSymbol();

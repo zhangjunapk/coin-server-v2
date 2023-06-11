@@ -14,5 +14,6 @@
     <![CDATA[<]]> #{min}, #{min}, max_asset_rate + #{rateIncr}))
     where user_secret_id = #{userSecretId}
       and strategy_code = #{strategyCode}
+      and rate_fixed=0
   </update>
 </mapper>
