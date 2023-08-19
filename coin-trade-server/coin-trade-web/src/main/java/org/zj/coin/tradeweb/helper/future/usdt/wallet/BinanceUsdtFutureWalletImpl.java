@@ -41,7 +41,7 @@ public class BinanceUsdtFutureWalletImpl implements IWallet {
     List<AccountBalance> balance = syncFapiRequestClient.getBalance();
     for (AccountBalance accountBalance : balance) {
       if (Objects.equals(accountBalance.getAsset(), symbol)) {
-        return accountBalance.getWithdrawAvailable();
+        return accountBalance.getAvailableBalance();
       }
     }
     return BigDecimal.ZERO;

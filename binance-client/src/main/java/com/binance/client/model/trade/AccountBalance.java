@@ -11,7 +11,7 @@ public class AccountBalance {
 
     private BigDecimal balance;
 
-    private BigDecimal withdrawAvailable;
+    private BigDecimal availableBalance;
 
     public String getAsset() {
         return asset;
@@ -29,17 +29,17 @@ public class AccountBalance {
         this.balance = balance;
     }
 
-    public BigDecimal getWithdrawAvailable() {
-        return withdrawAvailable;
+    public BigDecimal getAvailableBalance() {
+        return availableBalance;
     }
 
-    public void setWithdrawAvailable(BigDecimal withdrawAvailable) {
-        this.withdrawAvailable = withdrawAvailable;
+    public void setAvailableBalance(BigDecimal availableBalance) {
+        this.availableBalance = availableBalance;
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, BinanceApiConstants.TO_STRING_BUILDER_STYLE).append("asset", asset)
-                .append("balance", balance).append("withdrawAvailable", withdrawAvailable).toString();
+                .append("balance", balance).append("availableBalance", availableBalance).toString();
     }
 }
