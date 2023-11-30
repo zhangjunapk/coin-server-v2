@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.configproxy.feign.ConfigFeign;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.helper.symbol.ISymbol;
 
 /**

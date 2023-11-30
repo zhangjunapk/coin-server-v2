@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.zj.coin.trade.common.po.TradeFuturePosition;
 import org.zj.coin.tradeweb.dao.TradeFuturePositionMapper;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * @author ZhangJun

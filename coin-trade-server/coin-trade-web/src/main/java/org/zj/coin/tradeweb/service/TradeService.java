@@ -7,14 +7,18 @@ import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.zj.coin.config.common.po.Symbol;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.config.common.request.UpdateAssetRateParam;
@@ -26,7 +30,7 @@ import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.trade.common.po.TradeFuturePosition;
 import org.zj.coin.tradeweb.component.OrderComponent;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.constant.RedisKeyConstant;
 import org.zj.coin.tradeweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFutureOpenOrderMapper;
@@ -39,7 +43,7 @@ import org.zj.coin.tradeweb.helper.LeverageHelper;
 import org.zj.coin.tradeweb.helper.SymbolHelper;
 import org.zj.coin.tradeweb.helper.TradeHelper;
 import org.zj.coin.tradeweb.helper.WalletHelper;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
 /**
@@ -258,9 +262,6 @@ public class TradeService {
     userSecret.setAk(param.getAk());
     userSecret.setSk(param.getSk());
     userSecret.setExchange(param.getExchange().getCode());
-    Integer leverage = leverageHelper.getLeverage(userSecret, param.getSymbol());
-
-    tradeFutureOpenOrder.setLeverage(leverage);
     tradeFutureOpenOrder.setDealTime(new Date());
     tradeFutureOpenOrder.setChildState(TradeOrderStateEnum.WAIT.getCode());
     tradeFutureOpenOrderMapper.insert(tradeFutureOpenOrder);
@@ -444,5 +445,37 @@ public class TradeService {
     String redisKey = MessageFormat
         .format(RedisKeyConstant.FATURE_USDT_FAIL_KEY, param.getExchange().name());
     redisComponent.hashOpsPut(redisKey, param.getCustomOrderId(), new Gson().toJson(param));
+  }
+
+
+  public List<TradeFutureUsdtOpenSuccessVo> convertToFutureSuccessVo(
+      List<TradeFutureOpenOrder> tradeFutureOpenOrders) {
+    if (CollectionUtils.isEmpty(tradeFutureOpenOrders)) {
+      return new ArrayList<>();
+    }
+    List<Long> userSecretIds = tradeFutureOpenOrders.stream()
+        .map(TradeFutureOpenOrder::getUserSecretId)
+        .collect(Collectors.toList());
+    List<UserSecret> userSecrets = configFeign.getUserSecrets(userSecretIds);
+    if (CollectionUtils.isEmpty(userSecrets)) {
+      return new ArrayList<>();
+    }
+    Map<Long, UserSecret> userSecretMap = userSecrets.stream()
+        .collect(Collectors.groupingBy(UserSecret::getId,
+            Collectors.collectingAndThen(Collectors.toList(), list -> list.get(0))));
+
+    Gson gson = new Gson();
+    List<TradeFutureUsdtOpenSuccessVo> result = new ArrayList<>();
+    for (TradeFutureOpenOrder tradeFutureOpenOrder : tradeFutureOpenOrders) {
+      TradeFutureUsdtOpenSuccessVo tradeFutureUsdtOpenSuccessVo = gson
+          .fromJson(gson.toJson(tradeFutureOpenOrder), TradeFutureUsdtOpenSuccessVo.class);
+      Long userSecretId = tradeFutureOpenOrder.getUserSecretId();
+      UserSecret userSecret = userSecretMap.getOrDefault(userSecretId, new UserSecret());
+      BeanUtils.copyProperties(userSecret, tradeFutureUsdtOpenSuccessVo);
+      tradeFutureUsdtOpenSuccessVo.setUserSecretId(userSecretId);
+      tradeFutureUsdtOpenSuccessVo.setExchange(ExchangeEnum.of(userSecret.getExchange()));
+      result.add(tradeFutureUsdtOpenSuccessVo);
+    }
+    return result;
   }
 }

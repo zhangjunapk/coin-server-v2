@@ -1,9 +1,9 @@
-package org.zj.coin.tradeweb.vo;
+package org.zj.coin.trade.common.vo;
 
 import java.math.BigDecimal;
 import lombok.Data;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
 
 /**
  * @author ZhangJun
@@ -40,4 +40,8 @@ public class TradeFutureUsdtVo extends TradeFutureOpenMq {
    * 生成的自定义订单id
    */
   private String customOrderId;
+  /**
+   * leverage
+   */
+  private Integer leverage;
 }

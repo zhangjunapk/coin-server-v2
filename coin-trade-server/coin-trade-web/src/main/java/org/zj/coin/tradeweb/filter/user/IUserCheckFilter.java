@@ -1,6 +1,6 @@
 package org.zj.coin.tradeweb.filter.user;
 
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * @author ZhangJun

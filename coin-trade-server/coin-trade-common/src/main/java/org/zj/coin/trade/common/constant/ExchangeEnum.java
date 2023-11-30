@@ -1,4 +1,4 @@
-package org.zj.coin.tradeweb.constant;
+package org.zj.coin.trade.common.constant;
 
 
 import java.util.Objects;

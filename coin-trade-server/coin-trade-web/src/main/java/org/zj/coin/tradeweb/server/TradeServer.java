@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.request.TransferRequest;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 import org.zj.coin.tradeweb.helper.TradeHelper;
 import org.zj.coin.tradeweb.service.TradeServerService;
 import org.zj.cointradeproxy.feign.CoinTradeFeign;
@@ -47,10 +48,15 @@ public class TradeServer implements CoinTradeFeign {
   }
 
   @Override
-  @PostMapping("/process")
-  public Boolean trade(TradeFutureOpenMq tradeFutureOpenMq) {
-    tradeHelper.tradeUsdtFuture(tradeFutureOpenMq);
-    return true;
+  @PostMapping("/future/process")
+  public List<TradeFutureUsdtVo> trade(TradeFutureOpenMq tradeFutureOpenMq) {
+    return tradeHelper.tradeUsdtFuture(tradeFutureOpenMq);
+  }
+
+  @Override
+  @PostMapping("/future/clean")
+  public Boolean cleanOrders(List<String> cleanOrderIds) {
+    return tradeServerService.futureCleanOrders(cleanOrderIds);
   }
 
 

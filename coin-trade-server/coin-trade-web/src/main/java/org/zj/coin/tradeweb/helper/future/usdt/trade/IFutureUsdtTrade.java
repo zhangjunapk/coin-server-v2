@@ -4,9 +4,9 @@ import java.util.function.Function;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFilledVo;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * @author ZhangJun

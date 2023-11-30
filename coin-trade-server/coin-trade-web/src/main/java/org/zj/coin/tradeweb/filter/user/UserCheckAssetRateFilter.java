@@ -19,7 +19,7 @@ import org.zj.coin.tradeweb.component.OrderComponent;
 import org.zj.coin.tradeweb.dao.TradeFutureOpenOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFuturePositionMapper;
 import org.zj.coin.tradeweb.helper.WalletHelper;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * 检测这个策略，这个用户的资金使用比例，仅仅过滤开仓单

@@ -1,7 +1,7 @@
 package org.zj.coin.tradeweb.helper.future.usdt.leverage;
 
 import org.zj.coin.config.common.po.UserSecret;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 
 /**
  * @author ZhangJun

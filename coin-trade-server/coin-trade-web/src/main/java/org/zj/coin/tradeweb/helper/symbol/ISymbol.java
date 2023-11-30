@@ -2,7 +2,7 @@ package org.zj.coin.tradeweb.helper.symbol;
 
 import com.binance.client.model.market.SymbolPrice;
 import java.util.List;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 
 /**
  * @author ZhangJun

@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.trade.common.constant.WalletTypeEnum;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 
 /**
  * 币安获取usdt合约钱包的余额

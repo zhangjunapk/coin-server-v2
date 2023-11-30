@@ -15,7 +15,7 @@ import org.zj.coin.tradeweb.dao.TradeFutureOpenFilterMapper;
 import org.zj.coin.tradeweb.filter.base.IBaseOrderOpenFilter;
 import org.zj.coin.tradeweb.filter.future.usdt.open.ITradefutureOpenFilter;
 import org.zj.coin.tradeweb.filter.user.IUserCheckFilter;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * 过滤器的代理

@@ -6,7 +6,7 @@ import com.binance.client.model.market.SymbolPrice;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.exception.PriceException;
 
 import java.util.List;

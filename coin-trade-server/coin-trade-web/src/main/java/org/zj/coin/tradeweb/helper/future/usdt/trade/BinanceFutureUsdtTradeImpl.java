@@ -27,13 +27,13 @@ import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.tradeweb.component.OrderComponent;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseSuccessVo;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
 import org.zj.coin.tradeweb.helper.LeverageHelper;
 import org.zj.coin.tradeweb.helper.SymbolHelper;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * 币安usdt合约的交易
@@ -274,6 +274,7 @@ public class BinanceFutureUsdtTradeImpl implements IFutureUsdtTrade {
 
     //计算quantity
     Integer leverage = getLeverage(param);
+    param.setLeverage(leverage);
     BigDecimal cost = param.getCost();
     BigDecimal multiplyLeverage = cost.multiply(BigDecimal.valueOf(leverage));
     BigDecimal quantity = BigDecimal.ZERO;

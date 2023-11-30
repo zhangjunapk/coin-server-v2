@@ -2,7 +2,10 @@ package org.zj.coin.tradeweb.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.google.gson.Gson;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,11 +16,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.zj.coin.config.common.po.UserSecret;
 import org.zj.coin.configproxy.feign.ConfigFeign;
+import org.zj.coin.trade.common.constant.TradeOrderStateEnum;
 import org.zj.coin.trade.common.po.TradeFutureCloseOrder;
 import org.zj.coin.trade.common.po.TradeFutureOpenOrder;
 import org.zj.coin.trade.common.request.TransferRequest;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
+import org.zj.coin.tradeweb.component.OrderComponent;
 import org.zj.coin.tradeweb.dao.TradeFutureCloseOrderMapper;
 import org.zj.coin.tradeweb.dao.TradeFutureOpenOrderMapper;
+import org.zj.coin.tradeweb.event.model.TradeFutureUsdtOpenSuccessVo;
+import org.zj.coin.tradeweb.helper.SymbolHelper;
+import org.zj.coin.tradeweb.helper.TradeHelper;
 import org.zj.coin.tradeweb.helper.WalletHelper;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
@@ -32,6 +41,14 @@ public class TradeServerService {
   private TradeFutureOpenOrderMapper tradeFutureOpenOrderMapper;
   @Autowired
   private TradeFutureCloseOrderMapper tradeFutureCloseOrderMapper;
+  @Autowired
+  private TradeService tradeService;
+  @Autowired
+  private SymbolHelper symbolHelper;
+  @Autowired
+  private OrderComponent orderComponent;
+  @Autowired
+  private TradeHelper tradeHelper;
 
   public List<TradeFutureUsdtListResponse> getTradeFutureUsdtList(Long fromId, Integer pageNum,
       Integer pageSize) {
@@ -84,7 +101,95 @@ public class TradeServerService {
     }
 
     return walletHelper
-        .transfer(userSecret,request.getStrategyCode(), request.getFromType(), request.getToType(), "USDT",
+        .transfer(userSecret, request.getStrategyCode(), request.getFromType(), request.getToType(),
+            "USDT",
             request.getAmount());
   }
+
+  /**
+   * clean future orders
+   *
+   * @param orderIds
+   * @return
+   */
+  public Boolean futureCleanOrders(List<String> orderIds) {
+    List<TradeFutureOpenOrder> tradeFutureOpenOrders = tradeFutureOpenOrderMapper.selectList(
+        Wrappers.<TradeFutureOpenOrder>lambdaQuery()
+            .in(TradeFutureOpenOrder::getCustomOrderId, orderIds)
+            .eq(TradeFutureOpenOrder::getChildState, TradeOrderStateEnum.WAIT.getCode()));
+    if (CollectionUtils.isEmpty(tradeFutureOpenOrders)) {
+      return Boolean.TRUE;
+    }
+    List<TradeFutureUsdtOpenSuccessVo> tradeFutureUsdtOpenSuccessVos = tradeService
+        .convertToFutureSuccessVo(tradeFutureOpenOrders);
+    if (CollectionUtils.isEmpty(tradeFutureUsdtOpenSuccessVos)) {
+      return Boolean.FALSE;
+    }
+    for (TradeFutureUsdtOpenSuccessVo tradeFutureUsdtOpenSuccessVo : tradeFutureUsdtOpenSuccessVos) {
+      TradeFutureUsdtVo convert = convert(tradeFutureUsdtOpenSuccessVo);
+      boolean success = tradeHelper.tradeUsdtFutureChild(convert);
+      System.out.println(MessageFormat.format("clean order success:{0}", success));
+      if (success) {
+        childOrderCancel(convert);
+      }
+    }
+    return Boolean.FALSE;
+  }
+
+  private void childOrderCancel(TradeFutureUsdtVo tradeFutureUsdtVo) {
+    String parentCustomOrderId = tradeFutureUsdtVo.getParentCustomOrderId();
+    UserSecret userSecret = configFeign.getUserSecret(tradeFutureUsdtVo.getUserSecretId());
+    List<TradeFutureCloseOrder> tradeFutureCloseOrders = tradeFutureCloseOrderMapper.selectList(
+        Wrappers.<TradeFutureCloseOrder>lambdaQuery()
+            .eq(TradeFutureCloseOrder::getParentCustomOrderId, parentCustomOrderId));
+    if (CollectionUtils.isEmpty(tradeFutureCloseOrders)) {
+      return;
+    }
+    for (TradeFutureCloseOrder tradeFutureCloseOrder : tradeFutureCloseOrders) {
+      Gson gson = new Gson();
+      TradeFutureOpenOrder tradeFutureOpenOrder = gson
+          .fromJson(gson.toJson(tradeFutureUsdtVo), TradeFutureOpenOrder.class);
+      tradeHelper.cancelUsdtFutureCloseOrder(tradeFutureUsdtVo.getExchange(), tradeFutureOpenOrder,
+          tradeFutureCloseOrder, userSecret);
+    }
+  }
+
+  private TradeFutureUsdtVo convert(TradeFutureUsdtOpenSuccessVo tradeFutureUsdtOpenSuccessVo) {
+    BigDecimal latestPrice = symbolHelper.getLatestPrice(tradeFutureUsdtOpenSuccessVo.getExchange(),
+        tradeFutureUsdtOpenSuccessVo.getSymbol());
+    Gson gson = new Gson();
+    TradeFutureUsdtVo tradeFutureUsdtVo = gson
+        .fromJson(gson.toJson(tradeFutureUsdtOpenSuccessVo), TradeFutureUsdtVo.class);
+    tradeFutureUsdtVo.setType("MARKET");
+    String afterSide = null;
+    String afterPositionSide = null;
+    BigDecimal profit = null;
+    if (orderComponent.isUsdtFutureLong(tradeFutureUsdtOpenSuccessVo)) {
+      //开的多单
+      afterSide = "SELL";
+      afterPositionSide = "LONG";
+      profit = latestPrice
+          .subtract(tradeFutureUsdtOpenSuccessVo.getPrice())
+          .divide(tradeFutureUsdtOpenSuccessVo.getPrice(),RoundingMode.FLOOR)
+          .multiply(tradeFutureUsdtOpenSuccessVo.getCost())
+          .multiply(new BigDecimal(tradeFutureUsdtOpenSuccessVo.getLeverage()));
+    } else if (orderComponent.isUsdtFutureShort(tradeFutureUsdtOpenSuccessVo)) {
+      //开的空单
+      afterSide = "BUY";
+      afterPositionSide = "SHORT";
+      profit = tradeFutureUsdtOpenSuccessVo.getPrice()
+          .subtract(latestPrice)
+          .divide(tradeFutureUsdtOpenSuccessVo.getPrice(),RoundingMode.FLOOR)
+          .multiply(tradeFutureUsdtOpenSuccessVo.getCost())
+          .multiply(new BigDecimal(tradeFutureUsdtOpenSuccessVo.getLeverage()));
+    }
+    tradeFutureUsdtVo.setSide(afterSide);
+    tradeFutureUsdtVo.setPositionSide(afterPositionSide);
+    tradeFutureUsdtVo.setParentCustomOrderId(tradeFutureUsdtOpenSuccessVo.getCustomOrderId());
+    tradeFutureUsdtVo.setCost(tradeFutureUsdtVo.getCost().add(profit));
+    System.out.println("need clean cost:"+tradeFutureUsdtVo.getCost());
+    return tradeFutureUsdtVo;
+  }
+
+
 }

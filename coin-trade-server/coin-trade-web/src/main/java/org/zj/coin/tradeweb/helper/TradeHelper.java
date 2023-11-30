@@ -3,6 +3,7 @@ package org.zj.coin.tradeweb.helper;
 import com.alibaba.fastjson.JSON;
 import com.google.gson.Gson;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -32,12 +33,12 @@ import org.zj.coin.tradeweb.config.MockTradeConfig;
 import org.zj.coin.tradeweb.config.MockTradeConfig.Account;
 import org.zj.coin.tradeweb.config.MockTradeConfig.Future;
 import org.zj.coin.trade.common.constant.ContractTypeEnum;
-import org.zj.coin.tradeweb.constant.ExchangeEnum;
+import org.zj.coin.trade.common.constant.ExchangeEnum;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFailVo;
 import org.zj.coin.tradeweb.event.model.TradeFutureUsdtCloseFilledVo;
 import org.zj.coin.tradeweb.filter.FilterProxy;
 import org.zj.coin.tradeweb.helper.future.usdt.trade.IFutureUsdtTrade;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * 交易
@@ -123,10 +124,10 @@ public class TradeHelper {
   /** open order
    * usdt合约交易
    */
-  public void tradeUsdtFuture(TradeFutureOpenMq param) {
+  public List<TradeFutureUsdtVo> tradeUsdtFuture(TradeFutureOpenMq param) {
     //交易基本校验
     if (!acceptBase(param)) {
-      return;
+      return new ArrayList<>();
     }
     //获取交易这个策略的用户列表
     List<UserStrategyRateVo> userStrategyRateList = configFeign
@@ -146,18 +147,18 @@ public class TradeHelper {
     //处理开仓过滤器
     handleOpenFilter(convert);
     //进行交易
-    handleTrade(convert);
+    return handleTrade(convert);
   }
 
   /**
    * child order
    * @param tradeFutureUsdtVo
    */
-  public void tradeUsdtFutureChild(TradeFutureUsdtVo tradeFutureUsdtVo){
+  public boolean tradeUsdtFutureChild(TradeFutureUsdtVo tradeFutureUsdtVo){
     ExchangeEnum exchange = tradeFutureUsdtVo.getExchange();
     tradeFutureUsdtVo.setCustomOrderId(orderComponent.genOrderId(ContractTypeEnum.FUTURE_U));
     log.info("trade child order :{}", JSON.toJSONString(tradeFutureUsdtVo));
-    trade(exchange, tradeFutureUsdtVo);
+    return trade(exchange, tradeFutureUsdtVo);
   }
 
 
@@ -238,11 +239,18 @@ public class TradeHelper {
    *
    * @param convert
    */
-  private void handleTrade(List<TradeFutureUsdtVo> convert) {
+  private List<TradeFutureUsdtVo> handleTrade(List<TradeFutureUsdtVo> convert) {
+    List<TradeFutureUsdtVo> successTradeResult=new ArrayList<>();
     for (TradeFutureUsdtVo tradeFutureUsdtVo : convert) {
       ExchangeEnum exchange = tradeFutureUsdtVo.getExchange();
-      trade(exchange, tradeFutureUsdtVo);
+      boolean success = trade(exchange, tradeFutureUsdtVo);
+      if(success){
+        tradeFutureUsdtVo.setAk(null);
+        tradeFutureUsdtVo.setSk(null);
+        successTradeResult.add(tradeFutureUsdtVo);
+      }
     }
+    return successTradeResult;
   }
 
   /**

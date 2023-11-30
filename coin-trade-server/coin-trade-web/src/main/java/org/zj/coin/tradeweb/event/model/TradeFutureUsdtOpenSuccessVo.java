@@ -1,7 +1,7 @@
 package org.zj.coin.tradeweb.event.model;
 
 import lombok.Data;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * 合约交易开仓单交易成功的实体

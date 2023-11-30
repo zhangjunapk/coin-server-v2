@@ -10,7 +10,7 @@ import org.zj.coin.sdk.redis.component.RedisComponent;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.constant.ContractTypeEnum;
 import org.zj.coin.tradeweb.constant.TradeConstant;
-import org.zj.coin.tradeweb.vo.TradeFutureUsdtVo;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 
 /**
  * @author ZhangJun

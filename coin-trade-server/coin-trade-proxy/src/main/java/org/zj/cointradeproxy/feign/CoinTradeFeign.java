@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.zj.coin.trade.common.mq.TradeFutureOpenMq;
 import org.zj.coin.trade.common.request.TransferRequest;
+import org.zj.coin.trade.common.vo.TradeFutureUsdtVo;
 import org.zj.cointradeproxy.feign.model.response.TradeFutureUsdtListResponse;
 
 @FeignClient("coin-trade-server")
@@ -27,7 +28,9 @@ public interface CoinTradeFeign {
   Boolean transfer(@RequestBody TransferRequest request);
 
 
-  @PostMapping("/trade/process")
-  Boolean trade(@RequestBody TradeFutureOpenMq tradeFutureOpenMq);
+  @PostMapping("/trade/future/process")
+  List<TradeFutureUsdtVo> trade(@RequestBody TradeFutureOpenMq tradeFutureOpenMq);
 
+  @PostMapping("/trade/future/clean")
+  Boolean cleanOrders(@RequestParam("cleanOrderIds")List<String> cleanOrderIds);
 }
